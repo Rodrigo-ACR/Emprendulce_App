@@ -91,3 +91,51 @@ data class Proxima(
     @Serializable(with = FechaFlexible::class) @SerialName("entrega_programada") val entregaProgramada: Instant? = null,
     val clienta: String,
 )
+
+/** Un pedido como lo ve la pastelería en su tablero (GET /pedidos/panel). */
+@Serializable
+data class PedidoPanel(
+    val codigo: String,
+    val estado: String,
+    @SerialName("tipo_entrega") val tipoEntrega: String,
+    @Serializable(with = FechaFlexible::class) @SerialName("entrega_programada") val entregaProgramada: Instant? = null,
+    val total: Int = 0,
+    val ganancia: Int = 0,
+    val subtotal: Int = 0,
+    val despacho: Int = 0,
+    val comision: Int = 0,
+    @SerialName("motivo_rechazo") val motivoRechazo: String? = null,
+    @SerialName("alergia_avisada") val alergiaAvisada: String? = null,
+    val nota: String? = null,
+    @Serializable(with = FechaFlexible::class) @SerialName("aceptar_antes") val aceptarAntes: Instant? = null,
+    val clienta: String = "",
+    @SerialName("clienta_avatar") val clientaAvatar: String = "usuario-11",
+    @SerialName("clienta_colores") val clientaColores: Map<String, String> = emptyMap(),
+    @SerialName("pedidos_contigo") val pedidosContigo: Int = 1,
+    val direccion: String? = null,
+    val items: List<ItemPedido> = emptyList(),
+) {
+    /** true si es con despacho a domicilio. */
+    val esDespacho: Boolean get() = tipoEntrega == "despacho"
+
+    /** Resumen corto de lo que pidió ("1 Torta tres leches" o "2 productos"). */
+    val resumenItems: String
+        get() = when (items.size) {
+            0 -> "Sin productos"
+            1 -> "${items[0].cantidad} ${items[0].nombre}"
+            else -> "${items.sumOf { it.cantidad }} productos"
+        }
+}
+
+/** Una línea del pedido, con lo que la clienta pidió escribir o decorar. */
+@Serializable
+data class ItemPedido(
+    val nombre: String,
+    val cantidad: Int = 1,
+    @SerialName("precio_unitario") val precioUnitario: Int = 0,
+    val texto: String? = null,
+)
+
+/** Lo que se manda para mover un pedido de estado (el motivo es obligatorio al rechazar). */
+@Serializable
+data class CambioEstado(val estado: String, val motivo: String? = null)

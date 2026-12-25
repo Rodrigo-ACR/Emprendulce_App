@@ -90,7 +90,7 @@ gradlew recordRoborazziDebug     guarda una captura de cada pantalla en app/buil
 | Parte | Estado |
 |---|---|
 | 1. Esqueleto, ingreso, verificación en dos pasos, bienvenida, Inicio y Más | Listo |
-| 2. Pedidos (aceptar, preparar, entregar, rechazar con motivo) | Pendiente |
+| 2. Pedidos (aceptar, preparar, entregar, rechazar con motivo y devolución) | Listo |
 | 3. Producción y Merma Cero | Pendiente |
 | 4. Ganancias | Pendiente |
 | 5. Productos, Inventario y Mi tienda | Pendiente |

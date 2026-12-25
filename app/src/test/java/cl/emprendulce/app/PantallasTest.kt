@@ -144,6 +144,49 @@ class PantallasTest {
     @Test
     fun mas() = capturar("06_mas") { ConMenu(Seccion.Mas) { PantallaMas(rosa) {} } }
 
+    // Pedidos de ejemplo para la sección Pedidos
+    private val pedidos = listOf(
+        cl.emprendulce.app.datos.modelos.PedidoPanel(
+            codigo = "ED-20512", estado = "pagado", tipoEntrega = "retiro", entregaProgramada = Instant.parse("2026-12-26T14:00:00Z"),
+            total = 19990, subtotal = 19990, comision = 1999, ganancia = 17991, clienta = "Camila", clientaAvatar = "usuario-3",
+            pedidosContigo = 3, aceptarAntes = Instant.parse("2026-12-25T17:30:00Z"), alergiaAvisada = "los frutos secos",
+            items = listOf(cl.emprendulce.app.datos.modelos.ItemPedido("Torta tres leches 15 p.", 1, 19990, "Escribir \"Feliz cumple Tomi\"\nCobertura rosada, con frutillas")),
+        ),
+        cl.emprendulce.app.datos.modelos.PedidoPanel(
+            codigo = "ED-20514", estado = "pagado", tipoEntrega = "despacho", entregaProgramada = Instant.parse("2026-12-26T19:00:00Z"),
+            total = 32490, subtotal = 29990, despacho = 2500, comision = 2999, ganancia = 26991, clienta = "Ignacia",
+            direccion = "Av. Concha y Toro 1234, depto 51, Puente Alto",
+            items = listOf(cl.emprendulce.app.datos.modelos.ItemPedido("Torta personalizada", 1, 29990)),
+        ),
+        cl.emprendulce.app.datos.modelos.PedidoPanel(codigo = "ED-20509", estado = "preparando", tipoEntrega = "retiro", total = 4990, clienta = "Benjamín"),
+    )
+    private val estadoPedidos = cl.emprendulce.app.ui.pantallas.pedidos.EstadoPedidos(pedidos = pedidos, cargando = false, cargadoUnaVez = true)
+
+    /** Dibuja Pedidos sin ViewModel. */
+    @Composable
+    private fun Pedidos(e: cl.emprendulce.app.ui.pantallas.pedidos.EstadoPedidos) =
+        cl.emprendulce.app.ui.pantallas.pedidos.PedidosSinEstado(e, {}, {}, {}, {}, {}, {}, { _, _ -> }, {})
+
+    /** Pedidos nuevos. */
+    @Test
+    fun pedidosNuevos() = capturar("07_pedidos") { ConMenu(Seccion.Pedidos) { Pedidos(estadoPedidos) } }
+
+    /** Detalle de un pedido con personalización y alergia. */
+    @Test
+    fun pedidoDetalle() = capturar("08_pedido_detalle") { Pedidos(estadoPedidos.copy(abierto = "ED-20512")) }
+
+    /** Detalle de un pedido con despacho (muestra la dirección y el desglose). */
+    @Test
+    fun pedidoDetalleDespacho() = capturar("08_pedido_despacho") { Pedidos(estadoPedidos.copy(abierto = "ED-20514")) }
+
+    /** Hoja para rechazar con motivo. */
+    @Test
+    fun pedidoRechazo() = capturar("09_pedido_rechazo") { ConMenu(Seccion.Pedidos) { Pedidos(estadoPedidos.copy(rechazando = "ED-20512")) } }
+
+    /** Pestaña sin pedidos. */
+    @Test
+    fun pedidosVacio() = capturar("07_pedidos_vacio") { ConMenu(Seccion.Pedidos) { Pedidos(estadoPedidos.copy(pestana = cl.emprendulce.app.ui.pantallas.pedidos.Pestana.Listos)) } }
+
     /** Pantalla con el menú de abajo encima, como en la app. */
     @Composable
     private fun ConMenu(seccion: Seccion, contenido: @Composable () -> Unit) {

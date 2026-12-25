@@ -68,3 +68,24 @@ fun BotonTexto(texto: String, alApretar: () -> Unit, modifier: Modifier = Modifi
         )
     }
 }
+
+/** Botón con borde y fondo blanco (acción secundaria, como "Rechazar"). */
+@Composable
+fun BotonSecundario(
+    texto: String,
+    alApretar: () -> Unit,
+    modifier: Modifier = Modifier,
+    activo: Boolean = true,
+    color: androidx.compose.ui.graphics.Color = Colores.Texto,
+) {
+    androidx.compose.material3.OutlinedButton(
+        onClick = alApretar,
+        enabled = activo,
+        modifier = modifier.height(48.dp),
+        shape = RoundedCornerShape(16.dp),
+        border = androidx.compose.foundation.BorderStroke(1.5.dp, Colores.Borde),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Colores.Blanco, contentColor = color),
+    ) {
+        Text(texto, style = MaterialTheme.typography.labelLarge)
+    }
+}
