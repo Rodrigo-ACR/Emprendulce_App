@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colores de la marca (los mismos de styles/colores.css de la web) -->
+    <color name="crema">#FFF6EC</color>
+    <color name="frutilla">#E8708A</color>
+
+    <!-- Tema mientras abre la app: fondo crema y el logo al centro (pantalla de inicio de Android 12+) -->
+    <style name="Theme.Emprendulce.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/crema</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.Emprendulce</item>
+    </style>
+
+    <!-- Tema base: sin barra de título (todo lo dibuja Compose) -->
+    <style name="Theme.Emprendulce" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/crema</item>
+    </style>
+</resources>

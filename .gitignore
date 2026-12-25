@@ -1,0 +1,18 @@
+# Lo que genera Android Studio y Gradle
+.gradle/
+build/
+app/build/
+captures/
+.idea/
+*.iml
+.kotlin/
+.externalNativeBuild/
+.cxx/
+
+# Claves y datos privados: nunca van a GitHub
+local.properties
+app/google-services.json
+*.jks
+*.keystore
+*.p12
+.env
