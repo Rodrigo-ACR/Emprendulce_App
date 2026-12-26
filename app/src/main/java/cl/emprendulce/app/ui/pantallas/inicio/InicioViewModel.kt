@@ -24,10 +24,6 @@ class InicioViewModel(private val pedidos: RepositorioPedidos) : ViewModel() {
     private val _estado = MutableStateFlow(EstadoInicio())
     val estado: StateFlow<EstadoInicio> = _estado.asStateFlow()
 
-    init {
-        cargar()
-    }
-
     /** Carga (o recarga al tirar hacia abajo). Si falla, se mantiene lo último que se vio y se muestra el error. */
     fun cargar() {
         viewModelScope.launch {

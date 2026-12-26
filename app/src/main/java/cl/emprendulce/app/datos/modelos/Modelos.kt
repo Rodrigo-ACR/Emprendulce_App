@@ -91,3 +91,222 @@ data class Proxima(
     @Serializable(with = FechaFlexible::class) @SerialName("entrega_programada") val entregaProgramada: Instant? = null,
     val clienta: String,
 )
+
+/** Un pedido como lo ve la pastelería en su tablero (GET /pedidos/panel). */
+@Serializable
+data class PedidoPanel(
+    val codigo: String,
+    val estado: String,
+    @SerialName("tipo_entrega") val tipoEntrega: String,
+    @Serializable(with = FechaFlexible::class) @SerialName("entrega_programada") val entregaProgramada: Instant? = null,
+    val total: Int = 0,
+    val ganancia: Int = 0,
+    val subtotal: Int = 0,
+    val despacho: Int = 0,
+    val comision: Int = 0,
+    @SerialName("motivo_rechazo") val motivoRechazo: String? = null,
+    @SerialName("alergia_avisada") val alergiaAvisada: String? = null,
+    val nota: String? = null,
+    @Serializable(with = FechaFlexible::class) @SerialName("aceptar_antes") val aceptarAntes: Instant? = null,
+    val clienta: String = "",
+    @SerialName("clienta_avatar") val clientaAvatar: String = "usuario-11",
+    @SerialName("clienta_colores") val clientaColores: Map<String, String> = emptyMap(),
+    @SerialName("pedidos_contigo") val pedidosContigo: Int = 1,
+    val direccion: String? = null,
+    val items: List<ItemPedido> = emptyList(),
+) {
+    /** true si es con despacho a domicilio. */
+    val esDespacho: Boolean get() = tipoEntrega == "despacho"
+
+    /** Resumen corto de lo que pidió ("1 Torta tres leches" o "2 productos"). */
+    val resumenItems: String
+        get() = when (items.size) {
+            0 -> "Sin productos"
+            1 -> "${items[0].cantidad} ${items[0].nombre}"
+            else -> "${items.sumOf { it.cantidad }} productos"
+        }
+}
+
+/** Una línea del pedido, con lo que la clienta pidió escribir o decorar. */
+@Serializable
+data class ItemPedido(
+    val nombre: String,
+    val cantidad: Int = 1,
+    @SerialName("precio_unitario") val precioUnitario: Int = 0,
+    val texto: String? = null,
+)
+
+/** Lo que se manda para mover un pedido de estado (el motivo es obligatorio al rechazar). */
+@Serializable
+data class CambioEstado(val estado: String, val motivo: String? = null)
+
+// ---------- Producción (microservicio Producción, solo la app) ----------
+
+/** Un producto de la producción de hoy (unidades: lo que se va a hornear; sugerido: según los mismos días anteriores). */
+@Serializable
+data class ItemProduccion(
+    val productoId: String,
+    val nombre: String,
+    val categoria: String = "",
+    val icono: String? = null,
+    val foto: String? = null,
+    val pedidas: Int = 0,
+    val promedio: Double = 0.0,
+    val sugerido: Int = 0,
+    val unidades: Int = 0,
+    val hecho: Boolean = false,
+    val hasta: String? = null,
+) {
+    /** "3 pedidas + 1 extra, hasta 10:00", "Solo vitrina" o "Agregado a mano". */
+    val detalle: String
+        get() {
+            val extra = unidades - pedidas
+            val base = when {
+                pedidas == 0 -> if (sugerido > 0) "Solo vitrina" else "Agregado a mano"
+                extra > 0 -> "$pedidas ${if (pedidas == 1) "pedida" else "pedidas"} + $extra extra"
+                else -> "$pedidas ${if (pedidas == 1) "pedida" else "pedidas"}"
+            }
+            return if (hasta != null) "$base, hasta $hasta" else base
+        }
+}
+
+/** La sugerencia destacada de la predicción. historial: lo vendido los últimos 4 días iguales (del más antiguo al más nuevo). */
+@Serializable
+data class SugerenciaProduccion(
+    val productoId: String,
+    val nombre: String,
+    val texto: String,
+    val historial: List<Int> = emptyList(),
+    val sugerido: Int = 0,
+)
+
+/** Un producto que se puede agregar a mano a la producción de hoy. */
+@Serializable
+data class OpcionProducto(val productoId: String, val nombre: String)
+
+/** La producción de hoy completa (GET /produccion/hoy). */
+@Serializable
+data class ProduccionHoy(
+    val dia: String,
+    val fecha: String = "",
+    val items: List<ItemProduccion> = emptyList(),
+    val sugerencia: SugerenciaProduccion? = null,
+    val otros: List<OpcionProducto> = emptyList(),
+    val listos: Int = 0,
+)
+
+/** Lo que se guarda de un producto: unidades y si ya está listo. */
+@Serializable
+data class Tanda(val unidades: Int, val hecho: Boolean)
+
+// ---------- Merma Cero ----------
+
+/** Un producto para contar lo que sobró. */
+@Serializable
+data class ProductoMerma(
+    val productoId: String,
+    val nombre: String,
+    val categoria: String = "",
+    val icono: String? = null,
+    val foto: String? = null,
+    val precio: Int = 0,
+    val horneadosHoy: Int = 0,
+)
+
+/** Un pack publicado. */
+@Serializable
+data class PackMerma(
+    val id: String,
+    val titulo: String,
+    val descripcion: String? = null,
+    val precioOriginal: Int = 0,
+    val precio: Int = 0,
+    val cantidad: Int = 0,
+    val disponibles: Int = 0,
+    val vendidos: Int = 0,
+    @Serializable(with = FechaFlexible::class) val retiroHasta: Instant? = null,
+    @Serializable(with = FechaFlexible::class) val creadoEn: Instant? = null,
+    val vigente: Boolean = false,
+)
+
+/** Pantalla de Merma Cero (GET /merma/hoy). */
+@Serializable
+data class MermaHoy(
+    val kgSalvados: Double = 0.0,
+    val nivel: String? = null,
+    val productos: List<ProductoMerma> = emptyList(),
+    val packs: List<PackMerma> = emptyList(),
+)
+
+/** Lo que sobró de un producto. */
+@Serializable
+data class Sobra(val productoId: String, val cantidad: Int)
+
+/** Lo que se manda para ver o publicar los packs. */
+@Serializable
+data class PedidoPacks(
+    val sobras: List<Sobra>,
+    val packs: Int,
+    val precio: Int? = null,
+    val retiroHasta: String? = null,
+)
+
+@Serializable
+data class LineaPack(val nombre: String, val cantidad: Int)
+
+/** Cómo quedan los packs antes de publicar. */
+@Serializable
+data class VistaPreviaPacks(
+    val porPack: List<LineaPack> = emptyList(),
+    val descripcion: String = "",
+    val packs: Int = 1,
+    val precioOriginal: Int = 0,
+    val precioSugerido: Int = 0,
+    val descuentoSugerido: Int = 0,
+    val kgPorPack: Double = 0.0,
+    val fueraDelReparto: List<String> = emptyList(),
+)
+
+// ---------- Ganancias (microservicio Producción, solo la app) ----------
+
+/** Un mes para elegir ("2026-12", "Diciembre"). */
+@Serializable
+data class MesGanancias(val mes: String, val nombre: String)
+
+/** Ventas de una semana del mes. */
+@Serializable
+data class SemanaGanancias(val etiqueta: String, val ventas: Long = 0)
+
+/** El producto que más plata trajo en el mes. */
+@Serializable
+data class MasRentable(val nombre: String, val icono: String? = null, val foto: String? = null, val porcentaje: Int = 0, val ventas: Long = 0)
+
+/** Merma Cero del mes. */
+@Serializable
+data class MermaMes(val kgSalvados: Double = 0.0, val packsVendidos: Int = 0, val ventasPacks: Long = 0)
+
+@Serializable
+data class ProximoPago(val fecha: String, val texto: String)
+
+/**
+ * Ganancias de un mes (GET /ganancias?mes=2026-12).
+ * ganancia = ventas - comisión; recibes = ganancia + despacho (el despacho lo hace la pastelería).
+ * variacion: % de ventas contra el mes anterior (null si el mes anterior no tuvo ventas).
+ */
+@Serializable
+data class ResumenGanancias(
+    val mes: String,
+    val meses: List<MesGanancias> = emptyList(),
+    val ventas: Long = 0,
+    val comision: Long = 0,
+    val porcentajeComision: Int = 0,
+    val ganancia: Long = 0,
+    val despacho: Long = 0,
+    val recibes: Long = 0,
+    val pedidos: Int = 0,
+    val variacion: Int? = null,
+    val semanas: List<SemanaGanancias> = emptyList(),
+    val masRentable: MasRentable? = null,
+    val merma: MermaMes = MermaMes(),
+    val proximoPago: ProximoPago? = null,
+)

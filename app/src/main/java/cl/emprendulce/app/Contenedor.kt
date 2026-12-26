@@ -3,6 +3,7 @@ package cl.emprendulce.app
 import android.content.Context
 import cl.emprendulce.app.datos.pedidos.RepositorioPedidos
 import cl.emprendulce.app.datos.preferencias.Preferencias
+import cl.emprendulce.app.datos.produccion.RepositorioProduccion
 import cl.emprendulce.app.datos.red.ClienteApi
 import cl.emprendulce.app.datos.red.CookiesCifradas
 import cl.emprendulce.app.datos.sesion.RepositorioSesion
@@ -33,4 +34,8 @@ class Contenedor(contexto: Context) {
     val preferencias = Preferencias(contexto)
     val sesion = RepositorioSesion(auth, api.usuarios, cookies)
     val pedidos = RepositorioPedidos(api.pedidos)
+    val produccion = RepositorioProduccion(api.produccion)
+
+    /** Dirección base del servidor (sin /api/), para armar las fotos que vienen con ruta relativa. */
+    val urlServidor: String = BuildConfig.API_URL.removeSuffix("/").removeSuffix("/api")
 }

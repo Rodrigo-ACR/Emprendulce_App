@@ -59,12 +59,16 @@ app/src/main/assets/avatares  los mismos avatares SVG de la web
 1. **Firebase** (una sola vez, gratis): en la consola de Firebase, en el mismo proyecto de la web,
    agrega una app Android con el paquete `cl.emprendulce.app`. Descarga `google-services.json` y déjalo en la carpeta `app`.
    Ese archivo **no va a GitHub** (está en `.gitignore`). Sin él la app abre igual, pero avisa que falta.
-2. **local.properties**: Android Studio lo crea solo. Agrega la dirección del BFF copiando lo de `local.properties.ejemplo`.
+2. **local.properties**: Android Studio lo crea solo. Agrega la dirección del BFF copiando lo de `local.properties.ejemplo`
+   (`api.debug=http://localhost:8080/api/`).
 3. Levanta Emprendulce con Docker (`docker compose up -d` en la carpeta `Emprendulce`).
-4. Abre esta carpeta en Android Studio y corre la app en un emulador. Desde el emulador, `10.0.2.2` es el localhost de tu PC.
-
-Para probar en un celular real por WiFi: en `local.properties` pon `api.debug=http://IP-DE-TU-PC:8080/api/`,
-agrega esa IP en `app/src/debug/res/xml/network_security_config.xml` y deja que el BFF escuche en la red (no solo en 127.0.0.1).
+4. Conecta el celular por cable (o abre el emulador) y conecta su localhost con el BFF del PC.
+   Hay que hacerlo cada vez que se conecta el cable o se abre el emulador:
+   ```
+   & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:8080 tcp:8080
+   ```
+   Así no hay que abrir puertos ni tocar el firewall: el BFF sigue escuchando solo en el PC (127.0.0.1).
+5. Abre esta carpeta en Android Studio y corre la app.
 
 > En pruebas (http) la opción "No pedir el código en este teléfono por 30 días" no se guarda, porque el BFF manda esa cookie
 > solo por HTTPS. En la versión final (https) funciona normal.
@@ -90,8 +94,8 @@ gradlew recordRoborazziDebug     guarda una captura de cada pantalla en app/buil
 | Parte | Estado |
 |---|---|
 | 1. Esqueleto, ingreso, verificación en dos pasos, bienvenida, Inicio y Más | Listo |
-| 2. Pedidos (aceptar, preparar, entregar, rechazar con motivo) | Pendiente |
-| 3. Producción y Merma Cero | Pendiente |
-| 4. Ganancias | Pendiente |
+| 2. Pedidos (aceptar, preparar, entregar, rechazar con motivo y devolución) | Listo |
+| 3. Producción (con sugerencia) y Merma Cero (packs sorpresa) | Listo |
+| 4. Ganancias (por mes, por semana, producto más rentable y Merma Cero) | Listo |
 | 5. Productos, Inventario y Mi tienda | Pendiente |
 | 6. Avisos al celular | Pendiente |

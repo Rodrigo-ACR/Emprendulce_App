@@ -18,8 +18,8 @@ val locales = Properties().apply {
     val archivo = rootProject.file("local.properties")
     if (archivo.exists()) archivo.inputStream().use { load(it) }
 }
-// Emulador de Android: 10.0.2.2 es el "localhost" del PC
-val apiDebug = locales.getProperty("api.debug", "http://10.0.2.2:8080/api/")
+// Con "adb reverse tcp:8080 tcp:8080", el localhost del celular (o del emulador) llega al BFF del PC por el cable
+val apiDebug = locales.getProperty("api.debug", "http://localhost:8080/api/")
 val apiRelease = locales.getProperty("api.release", "https://emprendulce.cl/api/")
 
 android {
@@ -99,6 +99,7 @@ dependencies {
 
     // Pruebas: unitarias y capturas de cada pantalla (Robolectric + Roborazzi, sin emulador)
     testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.robolectric)
