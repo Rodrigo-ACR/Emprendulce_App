@@ -43,7 +43,7 @@ import cl.emprendulce.app.ui.tema.Colores
  * Las que dicen "Pronto" se agregan en las próximas partes.
  */
 @Composable
-fun PantallaMas(usuario: UsuarioVista, alSalir: () -> Unit) {
+fun PantallaMas(usuario: UsuarioVista, alSalir: () -> Unit, alAbrirMerma: () -> Unit = {}) {
     var confirmarSalida by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -67,10 +67,11 @@ fun PantallaMas(usuario: UsuarioVista, alSalir: () -> Unit) {
 
         // 2. Secciones
         Tarjeta(Modifier.fillMaxWidth()) {
-            listOf("Inventario", "Mermas del día", "Ganancias", "Mi tienda", "Chat con Miga", "Notificaciones")
-                .forEachIndexed { i, nombre ->
+            // Las que ya están listas abren su pantalla; las demás dicen "Pronto"
+            listOf("Merma Cero" to alAbrirMerma, "Inventario" to null, "Ganancias" to null, "Mi tienda" to null, "Chat con Miga" to null, "Notificaciones" to null)
+                .forEachIndexed { i, (nombre, accion) ->
                     if (i > 0) HorizontalDivider(color = Colores.Borde)
-                    FilaMenu(nombre, pronto = true, alApretar = {})
+                    FilaMenu(nombre, pronto = accion == null, alApretar = { accion?.invoke() })
                 }
         }
         Spacer(Modifier.height(16.dp))

@@ -139,3 +139,130 @@ data class ItemPedido(
 /** Lo que se manda para mover un pedido de estado (el motivo es obligatorio al rechazar). */
 @Serializable
 data class CambioEstado(val estado: String, val motivo: String? = null)
+
+// ---------- Producción (microservicio Producción, solo la app) ----------
+
+/** Un producto de la producción de hoy (unidades: lo que se va a hornear; sugerido: según los mismos días anteriores). */
+@Serializable
+data class ItemProduccion(
+    val productoId: String,
+    val nombre: String,
+    val categoria: String = "",
+    val icono: String? = null,
+    val foto: String? = null,
+    val pedidas: Int = 0,
+    val promedio: Double = 0.0,
+    val sugerido: Int = 0,
+    val unidades: Int = 0,
+    val hecho: Boolean = false,
+    val hasta: String? = null,
+) {
+    /** "3 pedidas + 1 extra, hasta 10:00", "Solo vitrina" o "Agregado a mano". */
+    val detalle: String
+        get() {
+            val extra = unidades - pedidas
+            val base = when {
+                pedidas == 0 -> if (sugerido > 0) "Solo vitrina" else "Agregado a mano"
+                extra > 0 -> "$pedidas ${if (pedidas == 1) "pedida" else "pedidas"} + $extra extra"
+                else -> "$pedidas ${if (pedidas == 1) "pedida" else "pedidas"}"
+            }
+            return if (hasta != null) "$base, hasta $hasta" else base
+        }
+}
+
+/** La sugerencia destacada de la predicción. historial: lo vendido los últimos 4 días iguales (del más antiguo al más nuevo). */
+@Serializable
+data class SugerenciaProduccion(
+    val productoId: String,
+    val nombre: String,
+    val texto: String,
+    val historial: List<Int> = emptyList(),
+    val sugerido: Int = 0,
+)
+
+/** Un producto que se puede agregar a mano a la producción de hoy. */
+@Serializable
+data class OpcionProducto(val productoId: String, val nombre: String)
+
+/** La producción de hoy completa (GET /produccion/hoy). */
+@Serializable
+data class ProduccionHoy(
+    val dia: String,
+    val fecha: String = "",
+    val items: List<ItemProduccion> = emptyList(),
+    val sugerencia: SugerenciaProduccion? = null,
+    val otros: List<OpcionProducto> = emptyList(),
+    val listos: Int = 0,
+)
+
+/** Lo que se guarda de un producto: unidades y si ya está listo. */
+@Serializable
+data class Tanda(val unidades: Int, val hecho: Boolean)
+
+// ---------- Merma Cero ----------
+
+/** Un producto para contar lo que sobró. */
+@Serializable
+data class ProductoMerma(
+    val productoId: String,
+    val nombre: String,
+    val categoria: String = "",
+    val icono: String? = null,
+    val foto: String? = null,
+    val precio: Int = 0,
+    val horneadosHoy: Int = 0,
+)
+
+/** Un pack publicado. */
+@Serializable
+data class PackMerma(
+    val id: String,
+    val titulo: String,
+    val descripcion: String? = null,
+    val precioOriginal: Int = 0,
+    val precio: Int = 0,
+    val cantidad: Int = 0,
+    val disponibles: Int = 0,
+    val vendidos: Int = 0,
+    @Serializable(with = FechaFlexible::class) val retiroHasta: Instant? = null,
+    @Serializable(with = FechaFlexible::class) val creadoEn: Instant? = null,
+    val vigente: Boolean = false,
+)
+
+/** Pantalla de Merma Cero (GET /merma/hoy). */
+@Serializable
+data class MermaHoy(
+    val kgSalvados: Double = 0.0,
+    val nivel: String? = null,
+    val productos: List<ProductoMerma> = emptyList(),
+    val packs: List<PackMerma> = emptyList(),
+)
+
+/** Lo que sobró de un producto. */
+@Serializable
+data class Sobra(val productoId: String, val cantidad: Int)
+
+/** Lo que se manda para ver o publicar los packs. */
+@Serializable
+data class PedidoPacks(
+    val sobras: List<Sobra>,
+    val packs: Int,
+    val precio: Int? = null,
+    val retiroHasta: String? = null,
+)
+
+@Serializable
+data class LineaPack(val nombre: String, val cantidad: Int)
+
+/** Cómo quedan los packs antes de publicar. */
+@Serializable
+data class VistaPreviaPacks(
+    val porPack: List<LineaPack> = emptyList(),
+    val descripcion: String = "",
+    val packs: Int = 1,
+    val precioOriginal: Int = 0,
+    val precioSugerido: Int = 0,
+    val descuentoSugerido: Int = 0,
+    val kgPorPack: Double = 0.0,
+    val fueraDelReparto: List<String> = emptyList(),
+)

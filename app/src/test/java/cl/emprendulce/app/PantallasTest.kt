@@ -85,6 +85,16 @@ class PantallasTest {
         PantallaIngresar(Formulario(), faltaFirebase = false, alIngresar = { _, _ -> }, alEscribir = {})
     }
 
+    /** Al tocar al mono se muestra la contraseña y se tapa los ojos. */
+    @Test
+    fun ingresarMonoTapado() {
+        compose.setContent { TemaEmprendulce { PantallaIngresar(Formulario(), faltaFirebase = false, alIngresar = { _, _ -> }, alEscribir = {}) } }
+        compose.onNode(androidx.compose.ui.test.hasContentDescription("Mostrar la contraseña")).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Ocultar").assertExists()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/02_ingresar_mono_tapado.png")
+    }
+
     /** Ingresar con la contraseña mala. */
     @Test
     fun ingresarConError() = capturar("02_ingresar_error") {
@@ -142,7 +152,7 @@ class PantallasTest {
 
     /** Menú Más. */
     @Test
-    fun mas() = capturar("06_mas") { ConMenu(Seccion.Mas) { PantallaMas(rosa) {} } }
+    fun mas() = capturar("06_mas") { ConMenu(Seccion.Mas) { PantallaMas(rosa, alSalir = {}) } }
 
     // Pedidos de ejemplo para la sección Pedidos
     private val pedidos = listOf(
@@ -186,6 +196,52 @@ class PantallasTest {
     /** Pestaña sin pedidos. */
     @Test
     fun pedidosVacio() = capturar("07_pedidos_vacio") { ConMenu(Seccion.Pedidos) { Pedidos(estadoPedidos.copy(pestana = cl.emprendulce.app.ui.pantallas.pedidos.Pestana.Listos)) } }
+
+    // Producción y Merma Cero de ejemplo
+    private val produccion = cl.emprendulce.app.ui.pantallas.produccion.EstadoProduccion(
+        hoy = cl.emprendulce.app.datos.modelos.ProduccionHoy(
+            dia = "Sábado",
+            items = listOf(
+                cl.emprendulce.app.datos.modelos.ItemProduccion("a", "Torta tres leches", icono = "torta", pedidas = 3, promedio = 3.5, sugerido = 4, unidades = 4, hasta = "10:00"),
+                cl.emprendulce.app.datos.modelos.ItemProduccion("c", "Kuchen de nuez", icono = "kuchen", pedidas = 0, promedio = 2.8, sugerido = 3, unidades = 3),
+                cl.emprendulce.app.datos.modelos.ItemProduccion("b", "Pie de limón", icono = "pastel", pedidas = 2, sugerido = 2, unidades = 2, hecho = true, hasta = "12:00"),
+                cl.emprendulce.app.datos.modelos.ItemProduccion("d", "Cupcakes veganos", icono = "cupcake", pedidas = 6, sugerido = 6, unidades = 6, hecho = true, hasta = "12:30"),
+            ),
+            sugerencia = cl.emprendulce.app.datos.modelos.SugerenciaProduccion("a", "Torta tres leches",
+                "Para hoy sábado te sugiero hornear 4 de Torta tres leches en vez de 3. Los últimos 4 sábados se vendieron 3,5 en promedio.", listOf(3, 4, 3, 4), 4),
+            otros = listOf(cl.emprendulce.app.datos.modelos.OpcionProducto("e", "Galletas")),
+            listos = 2,
+        ),
+        cargando = false,
+    )
+
+    /** Producción de hoy. */
+    @Test
+    fun produccionHoy() = capturar("10_produccion") {
+        ConMenu(Seccion.Produccion) {
+            cl.emprendulce.app.ui.pantallas.produccion.ProduccionSinEstado(produccion, {}, {}, {}, { _, _ -> }, {}, {}, { _, _ -> }, {}, {})
+        }
+    }
+
+    /** Merma Cero con lo que sobró y el pack armado. */
+    @Test
+    fun mermaCero() = capturar("11_merma") {
+        cl.emprendulce.app.ui.pantallas.merma.MermaSinEstado(
+            cl.emprendulce.app.ui.pantallas.merma.EstadoMerma(
+                hoy = cl.emprendulce.app.datos.modelos.MermaHoy(38.0, "oro", listOf(
+                    cl.emprendulce.app.datos.modelos.ProductoMerma("a", "Torta tres leches", icono = "torta", precio = 2490, horneadosHoy = 4),
+                    cl.emprendulce.app.datos.modelos.ProductoMerma("b", "Cupcakes veganos", icono = "cupcake", precio = 990, horneadosHoy = 6),
+                    cl.emprendulce.app.datos.modelos.ProductoMerma("c", "Galletas de mantequilla", icono = "galletas", precio = 450),
+                    cl.emprendulce.app.datos.modelos.ProductoMerma("d", "Kuchen de nuez", icono = "kuchen", precio = 13990),
+                ), listOf(cl.emprendulce.app.datos.modelos.PackMerma("k", "Pack sorpresa dulce", "3 Pie de limón por pack", 7470, 2990, 3, 1, 2, Instant.parse("2026-12-26T00:00:00Z"), null, true))),
+                cargando = false,
+                sobras = mapOf("a" to 4, "b" to 6, "c" to 10),
+                packs = 2,
+                vista = cl.emprendulce.app.datos.modelos.VistaPreviaPacks(emptyList(), "2 Torta tres leches, 3 Cupcakes veganos, 5 Galletas de mantequilla por pack", 2, 8205, 3190, 61),
+            ),
+            {}, {}, { _, _ -> }, {}, {}, {}, {}, {}, {},
+        )
+    }
 
     /** Pantalla con el menú de abajo encima, como en la app. */
     @Composable

@@ -22,6 +22,10 @@ import cl.emprendulce.app.ui.componentes.MenuInferior
 import cl.emprendulce.app.ui.componentes.Seccion
 import cl.emprendulce.app.ui.pantallas.inicio.PantallaInicio
 import cl.emprendulce.app.ui.pantallas.mas.PantallaMas
+import cl.emprendulce.app.ui.pantallas.merma.MermaViewModel
+import cl.emprendulce.app.ui.pantallas.merma.PantallaMerma
+import cl.emprendulce.app.ui.pantallas.produccion.PantallaProduccion
+import cl.emprendulce.app.ui.pantallas.produccion.ProduccionViewModel
 import cl.emprendulce.app.ui.pantallas.pedidos.PantallaPedidos
 import cl.emprendulce.app.ui.pantallas.pedidos.PedidosViewModel
 import cl.emprendulce.app.ui.pantallas.pedidos.Pestana
@@ -39,9 +43,13 @@ fun PantallaPrincipal(usuario: UsuarioVista, contenedor: Contenedor, alSalir: ()
     var seccion by rememberSaveable { mutableStateOf(Seccion.Inicio) }
     // Pedidos se comparte con Inicio (desde Inicio se puede abrir el detalle de un pedido)
     val pedidosVm: PedidosViewModel = viewModel { PedidosViewModel(contenedor.pedidos) }
+    val produccionVm: ProduccionViewModel = viewModel { ProduccionViewModel(contenedor.produccion) }
+    val mermaVm: MermaViewModel = viewModel { MermaViewModel(contenedor.produccion) }
+    // Merma Cero se abre desde Más (y desde el aviso de "todo listo"), encima de la sección
+    var enMerma by rememberSaveable { mutableStateOf(false) }
 
     // Esta parte hace que "atrás" vuelva a Inicio desde cualquier otra sección
-    BackHandler(enabled = seccion != Seccion.Inicio) { seccion = Seccion.Inicio }
+    BackHandler(enabled = seccion != Seccion.Inicio && !enMerma) { seccion = Seccion.Inicio }
     val pedidos by pedidosVm.estado.collectAsStateWithLifecycle()
 
     Box(Modifier.fillMaxSize().background(Colores.Fondo)) {
@@ -55,20 +63,19 @@ fun PantallaPrincipal(usuario: UsuarioVista, contenedor: Contenedor, alSalir: ()
                     alAbrirPedido = { codigo -> pedidosVm.abrir(codigo); seccion = Seccion.Pedidos },
                 )
                 Seccion.Pedidos -> PantallaPedidos(pedidosVm)
-                Seccion.Produccion -> PantallaProximamente(
-                    "Producción",
-                    "Lo que hay que hornear hoy, con la sugerencia de Miga según tus pedidos y tus ventas.",
-                )
+                Seccion.Produccion -> PantallaProduccion(produccionVm)
                 Seccion.Productos -> PantallaProximamente(
                     "Productos",
                     "Tu catálogo, precios, fotos y recetas.",
                 )
-                Seccion.Mas -> PantallaMas(usuario, alSalir)
+                Seccion.Mas -> if (enMerma) PantallaMerma(mermaVm, alVolver = { enMerma = false })
+                               else PantallaMas(usuario, alSalir, alAbrirMerma = { enMerma = true })
             }
         }
         // 2. Menú de abajo, encima del contenido
         // El menú se esconde en el detalle de un pedido (ahí van los botones de aceptar y rechazar)
-        if (!(seccion == Seccion.Pedidos && pedidos.abierto != null)) MenuInferior(
+        val tapado = (seccion == Seccion.Pedidos && pedidos.abierto != null) || (seccion == Seccion.Mas && enMerma)
+        if (!tapado) MenuInferior(
             actual = seccion,
             alElegir = { seccion = it },
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding(),

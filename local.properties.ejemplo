@@ -1,8 +1,10 @@
-# Copia este archivo como local.properties (no va a GitHub).
+# Copia estas líneas en local.properties (no va a GitHub).
 # Android Studio agrega solo la línea sdk.dir; tú agregas las direcciones del BFF.
 
-# Emulador de Android: 10.0.2.2 es el localhost de tu PC
-api.debug=http://10.0.2.2:8080/api/
+# Pruebas: con el celular por cable (o el emulador), antes de correr la app ejecuta
+#   adb reverse tcp:8080 tcp:8080
+# y el localhost del celular llega al BFF de tu PC por el cable.
+api.debug=http://localhost:8080/api/
 
 # Versión final (siempre https)
 api.release=https://emprendulce.cl/api/
