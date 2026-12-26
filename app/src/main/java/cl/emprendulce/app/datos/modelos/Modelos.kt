@@ -266,3 +266,47 @@ data class VistaPreviaPacks(
     val kgPorPack: Double = 0.0,
     val fueraDelReparto: List<String> = emptyList(),
 )
+
+// ---------- Ganancias (microservicio Producción, solo la app) ----------
+
+/** Un mes para elegir ("2026-12", "Diciembre"). */
+@Serializable
+data class MesGanancias(val mes: String, val nombre: String)
+
+/** Ventas de una semana del mes. */
+@Serializable
+data class SemanaGanancias(val etiqueta: String, val ventas: Long = 0)
+
+/** El producto que más plata trajo en el mes. */
+@Serializable
+data class MasRentable(val nombre: String, val icono: String? = null, val foto: String? = null, val porcentaje: Int = 0, val ventas: Long = 0)
+
+/** Merma Cero del mes. */
+@Serializable
+data class MermaMes(val kgSalvados: Double = 0.0, val packsVendidos: Int = 0, val ventasPacks: Long = 0)
+
+@Serializable
+data class ProximoPago(val fecha: String, val texto: String)
+
+/**
+ * Ganancias de un mes (GET /ganancias?mes=2026-12).
+ * ganancia = ventas - comisión; recibes = ganancia + despacho (el despacho lo hace la pastelería).
+ * variacion: % de ventas contra el mes anterior (null si el mes anterior no tuvo ventas).
+ */
+@Serializable
+data class ResumenGanancias(
+    val mes: String,
+    val meses: List<MesGanancias> = emptyList(),
+    val ventas: Long = 0,
+    val comision: Long = 0,
+    val porcentajeComision: Int = 0,
+    val ganancia: Long = 0,
+    val despacho: Long = 0,
+    val recibes: Long = 0,
+    val pedidos: Int = 0,
+    val variacion: Int? = null,
+    val semanas: List<SemanaGanancias> = emptyList(),
+    val masRentable: MasRentable? = null,
+    val merma: MermaMes = MermaMes(),
+    val proximoPago: ProximoPago? = null,
+)

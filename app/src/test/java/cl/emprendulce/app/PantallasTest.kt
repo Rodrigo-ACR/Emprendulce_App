@@ -243,6 +243,28 @@ class PantallasTest {
         )
     }
 
+    /** Ganancias del mes con datos de ejemplo. */
+    @Test
+    fun ganancias() = capturar("12_ganancias") {
+        cl.emprendulce.app.ui.pantallas.ganancias.GananciasSinEstado(
+            cl.emprendulce.app.ui.pantallas.ganancias.EstadoGanancias(
+                resumen = cl.emprendulce.app.datos.modelos.ResumenGanancias(
+                    mes = "2026-12",
+                    meses = listOf(cl.emprendulce.app.datos.modelos.MesGanancias("2026-10", "Octubre"), cl.emprendulce.app.datos.modelos.MesGanancias("2026-11", "Noviembre"), cl.emprendulce.app.datos.modelos.MesGanancias("2026-12", "Diciembre")),
+                    ventas = 3_420_000, comision = 342_000, porcentajeComision = 10, ganancia = 3_078_000, despacho = 45_000, recibes = 3_123_000,
+                    pedidos = 142, variacion = 21,
+                    semanas = listOf(620_000L, 840_000L, 910_000L, 1_050_000L).mapIndexed { i, v -> cl.emprendulce.app.datos.modelos.SemanaGanancias("Sem ${i + 1}", v) },
+                    masRentable = cl.emprendulce.app.datos.modelos.MasRentable("Torta tres leches", "torta", null, 48, 1_640_000),
+                    merma = cl.emprendulce.app.datos.modelos.MermaMes(38.0, 41, 127_000),
+                    proximoPago = cl.emprendulce.app.datos.modelos.ProximoPago("2027-01-01", "viernes 1 de enero"),
+                ),
+                mes = "2026-12",
+                cargando = false,
+            ),
+            {}, {}, {},
+        )
+    }
+
     /** Pantalla con el menú de abajo encima, como en la app. */
     @Composable
     private fun ConMenu(seccion: Seccion, contenido: @Composable () -> Unit) {

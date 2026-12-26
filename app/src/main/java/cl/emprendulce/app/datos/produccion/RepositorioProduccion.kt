@@ -4,6 +4,7 @@ import cl.emprendulce.app.datos.modelos.MermaHoy
 import cl.emprendulce.app.datos.modelos.PackMerma
 import cl.emprendulce.app.datos.modelos.PedidoPacks
 import cl.emprendulce.app.datos.modelos.ProduccionHoy
+import cl.emprendulce.app.datos.modelos.ResumenGanancias
 import cl.emprendulce.app.datos.modelos.Tanda
 import cl.emprendulce.app.datos.modelos.VistaPreviaPacks
 import cl.emprendulce.app.datos.red.ApiProduccion
@@ -12,7 +13,7 @@ import retrofit2.HttpException
 import retrofit2.Response
 
 /**
- * Producción del día y Merma Cero, a través del BFF (microservicio Producción).
+ * Producción del día, Merma Cero y Ganancias, a través del BFF (microservicio Producción).
  * Todos los métodos lanzan ErrorApi con un mensaje para mostrar si algo falla.
  */
 class RepositorioProduccion(private val api: ApiProduccion) {
@@ -40,6 +41,9 @@ class RepositorioProduccion(private val api: ApiProduccion) {
 
     /** Saca de la venta los packs que quedan. */
     suspend fun retirar(id: String) = sinCuerpo { api.retirar(id) }
+
+    /** Ganancias de un mes ("2026-12"; null = el actual). */
+    suspend fun ganancias(mes: String?): ResumenGanancias = llamar { api.ganancias(mes) }
 
     // ---------- Partes internas ----------
 

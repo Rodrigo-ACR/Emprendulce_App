@@ -67,6 +67,11 @@ class ProduccionViewModelTest {
             return PackMerma("k1", "Pack sorpresa dulce", cantidad = pedido.packs, disponibles = pedido.packs, vigente = true)
         }
         override suspend fun retirar(id: String): Response<Unit> = Response.success(Unit)
+        val mesesPedidos = mutableListOf<String?>()
+        override suspend fun ganancias(mes: String?): cl.emprendulce.app.datos.modelos.ResumenGanancias {
+            mesesPedidos += mes
+            return cl.emprendulce.app.datos.modelos.ResumenGanancias(mes ?: "2026-12", ventas = if (mes == "2026-11") 100 else 200)
+        }
     }
 
     private val despachador = StandardTestDispatcher()
@@ -158,5 +163,16 @@ class ProduccionViewModelTest {
         assertEquals(2, p.packs); assertEquals(3690, p.precio); assertEquals("20:00", p.retiroHasta)
         assertTrue(vm.estado.value.sobras.isEmpty())
         assertTrue(vm.estado.value.aviso!!.startsWith("Publicaste 2 packs"))
+    }
+
+    /** Ganancias: sin mes pide el actual; al cambiar de mes queda el nuevo. */
+    @Test
+    fun gananciasCambiaDeMes() = runTest(despachador) {
+        val vm = cl.emprendulce.app.ui.pantallas.ganancias.GananciasViewModel(RepositorioProduccion(api))
+        vm.cargar(); advanceUntilIdle()
+        assertEquals("2026-12", vm.estado.value.mes)
+        vm.cargar("2026-11"); advanceUntilIdle()
+        assertEquals(100L, vm.estado.value.resumen!!.ventas)
+        assertEquals(listOf(null, "2026-11"), api.mesesPedidos)
     }
 }

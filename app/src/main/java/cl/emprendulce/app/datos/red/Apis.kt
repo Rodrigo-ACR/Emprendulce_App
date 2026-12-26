@@ -12,6 +12,7 @@ import cl.emprendulce.app.datos.modelos.MermaHoy
 import cl.emprendulce.app.datos.modelos.PackMerma
 import cl.emprendulce.app.datos.modelos.PedidoPacks
 import cl.emprendulce.app.datos.modelos.ProduccionHoy
+import cl.emprendulce.app.datos.modelos.ResumenGanancias
 import cl.emprendulce.app.datos.modelos.Tanda
 import cl.emprendulce.app.datos.modelos.VistaPreviaPacks
 import retrofit2.http.Body
@@ -21,6 +22,7 @@ import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 /** Microservicio de Usuarios (a través del BFF): sesión y verificación en dos pasos. */
 interface ApiUsuarios {
@@ -96,4 +98,8 @@ interface ApiProduccion {
     /** Saca de la venta los packs que quedan. */
     @DELETE("merma/packs/{id}")
     suspend fun retirar(@Path("id") id: String): Response<Unit>
+
+    /** Ventas, comisión y ganancia de un mes ("2026-12"; null = el actual). */
+    @GET("ganancias")
+    suspend fun ganancias(@Query("mes") mes: String?): ResumenGanancias
 }

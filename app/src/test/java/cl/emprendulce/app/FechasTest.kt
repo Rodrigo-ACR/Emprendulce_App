@@ -75,4 +75,15 @@ class FechasTest {
         val dia = ZonedDateTime.of(2026, 12, 25, 10, 0, 0, 0, ZoneId.of("America/Santiago"))
         assertEquals("Viernes 25 de diciembre", Fechas.hoyLargo(dia))
     }
+
+    /** Montos cortos de los gráficos y montos grandes con punto de miles. */
+    @Test
+    fun montos() {
+        assertEquals("620 mil", cl.emprendulce.app.util.Plata.corto(620_000))
+        assertEquals("1,05 M", cl.emprendulce.app.util.Plata.corto(1_050_000))
+        assertEquals("2 M", cl.emprendulce.app.util.Plata.corto(2_000_000))
+        assertEquals("950", cl.emprendulce.app.util.Plata.corto(950))
+        assertEquals("$3.420.000", cl.emprendulce.app.util.Plata.formato(3_420_000L))
+        assertEquals("- $1.999", cl.emprendulce.app.util.Plata.formato(-1999))
+    }
 }

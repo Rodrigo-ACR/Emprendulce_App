@@ -20,6 +20,8 @@ import cl.emprendulce.app.Contenedor
 import cl.emprendulce.app.datos.modelos.UsuarioVista
 import cl.emprendulce.app.ui.componentes.MenuInferior
 import cl.emprendulce.app.ui.componentes.Seccion
+import cl.emprendulce.app.ui.pantallas.ganancias.GananciasViewModel
+import cl.emprendulce.app.ui.pantallas.ganancias.PantallaGanancias
 import cl.emprendulce.app.ui.pantallas.inicio.PantallaInicio
 import cl.emprendulce.app.ui.pantallas.mas.PantallaMas
 import cl.emprendulce.app.ui.pantallas.merma.MermaViewModel
@@ -47,9 +49,11 @@ fun PantallaPrincipal(usuario: UsuarioVista, contenedor: Contenedor, alSalir: ()
     val mermaVm: MermaViewModel = viewModel { MermaViewModel(contenedor.produccion) }
     // Merma Cero se abre desde Más (y desde el aviso de "todo listo"), encima de la sección
     var enMerma by rememberSaveable { mutableStateOf(false) }
+    val gananciasVm: GananciasViewModel = viewModel { GananciasViewModel(contenedor.produccion) }
+    var enGanancias by rememberSaveable { mutableStateOf(false) }
 
     // Esta parte hace que "atrás" vuelva a Inicio desde cualquier otra sección
-    BackHandler(enabled = seccion != Seccion.Inicio && !enMerma) { seccion = Seccion.Inicio }
+    BackHandler(enabled = seccion != Seccion.Inicio && !enMerma && !enGanancias) { seccion = Seccion.Inicio }
     val pedidos by pedidosVm.estado.collectAsStateWithLifecycle()
 
     Box(Modifier.fillMaxSize().background(Colores.Fondo)) {
@@ -68,13 +72,16 @@ fun PantallaPrincipal(usuario: UsuarioVista, contenedor: Contenedor, alSalir: ()
                     "Productos",
                     "Tu catálogo, precios, fotos y recetas.",
                 )
-                Seccion.Mas -> if (enMerma) PantallaMerma(mermaVm, alVolver = { enMerma = false })
-                               else PantallaMas(usuario, alSalir, alAbrirMerma = { enMerma = true })
+                Seccion.Mas -> when {
+                    enMerma -> PantallaMerma(mermaVm, alVolver = { enMerma = false })
+                    enGanancias -> PantallaGanancias(gananciasVm, alVolver = { enGanancias = false })
+                    else -> PantallaMas(usuario, alSalir, alAbrirMerma = { enMerma = true }, alAbrirGanancias = { enGanancias = true })
+                }
             }
         }
         // 2. Menú de abajo, encima del contenido
         // El menú se esconde en el detalle de un pedido (ahí van los botones de aceptar y rechazar)
-        val tapado = (seccion == Seccion.Pedidos && pedidos.abierto != null) || (seccion == Seccion.Mas && enMerma)
+        val tapado = (seccion == Seccion.Pedidos && pedidos.abierto != null) || (seccion == Seccion.Mas && (enMerma || enGanancias))
         if (!tapado) MenuInferior(
             actual = seccion,
             alElegir = { seccion = it },
