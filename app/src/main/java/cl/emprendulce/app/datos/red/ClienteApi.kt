@@ -64,4 +64,5 @@ class ClienteApi(urlBase: String, private val auth: FirebaseAuth?, cookies: Cook
     val usuarios: ApiUsuarios = retrofit.create(ApiUsuarios::class.java)
     val pedidos: ApiPedidos = retrofit.create(ApiPedidos::class.java)
     val produccion: ApiProduccion = retrofit.create(ApiProduccion::class.java)
+    val catalogo: ApiCatalogo = retrofit.create(ApiCatalogo::class.java)
 }

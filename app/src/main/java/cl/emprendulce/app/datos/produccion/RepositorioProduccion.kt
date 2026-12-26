@@ -1,6 +1,9 @@
 package cl.emprendulce.app.datos.produccion
 
+import cl.emprendulce.app.datos.modelos.AjusteStock
+import cl.emprendulce.app.datos.modelos.FormInsumo
 import cl.emprendulce.app.datos.modelos.MermaHoy
+import cl.emprendulce.app.datos.modelos.ResumenInventario
 import cl.emprendulce.app.datos.modelos.PackMerma
 import cl.emprendulce.app.datos.modelos.PedidoPacks
 import cl.emprendulce.app.datos.modelos.ProduccionHoy
@@ -44,6 +47,20 @@ class RepositorioProduccion(private val api: ApiProduccion) {
 
     /** Ganancias de un mes ("2026-12"; null = el actual). */
     suspend fun ganancias(mes: String?): ResumenGanancias = llamar { api.ganancias(mes) }
+
+    /** Inventario con su aviso. */
+    suspend fun inventario(): ResumenInventario = llamar { api.inventario() }
+
+    /** Agrega (id null) o edita un insumo. */
+    suspend fun guardarInsumo(id: String?, f: FormInsumo) {
+        if (id == null) llamar { api.crearInsumo(f) } else sinCuerpo { api.editarInsumo(id, f) }
+    }
+
+    /** Suma o resta al stock; devuelve el stock nuevo. */
+    suspend fun ajustarInsumo(id: String, cantidad: Double): Double = llamar { api.ajustarInsumo(id, AjusteStock(cantidad)).stock }
+
+    /** Borra un insumo. */
+    suspend fun eliminarInsumo(id: String) = sinCuerpo { api.eliminarInsumo(id) }
 
     // ---------- Partes internas ----------
 

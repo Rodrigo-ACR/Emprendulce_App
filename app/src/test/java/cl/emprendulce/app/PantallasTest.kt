@@ -273,4 +273,89 @@ class PantallasTest {
             MenuInferior(seccion, {}, Modifier.align(Alignment.BottomCenter))
         }
     }
+
+    // ---------- Parte 5: Productos, Mi tienda e Inventario ----------
+
+    private val categorias = listOf(
+        cl.emprendulce.app.datos.modelos.Categoria(1, "Tortas", icono = "torta"),
+        cl.emprendulce.app.datos.modelos.Categoria(2, "Pasteles", icono = "pastel"),
+        cl.emprendulce.app.datos.modelos.Categoria(3, "Galletas", icono = "galletas"),
+        cl.emprendulce.app.datos.modelos.Categoria(4, "Cupcakes", icono = "cupcake"),
+    )
+
+    /** Productos: grilla con estrellas, precio y visibilidad. */
+    @Test
+    fun productos() = capturar("13_productos") {
+        cl.emprendulce.app.ui.pantallas.productos.ProductosSinEstado(
+            cl.emprendulce.app.ui.pantallas.productos.EstadoProductos(
+                productos = listOf(
+                    cl.emprendulce.app.datos.modelos.ProductoPanel("a", "Torta tres leches", categoria = "Tortas", icono = "torta", precioDesde = 18990, tamanos = 2, promedio = 4.8, resenas = 23),
+                    cl.emprendulce.app.datos.modelos.ProductoPanel("b", "Cupcakes veganos", categoria = "Cupcakes", icono = "cupcake", vegano = true, precioDesde = 6990, tamanos = 1, promedio = 4.5, resenas = 9),
+                    cl.emprendulce.app.datos.modelos.ProductoPanel("c", "Pie de limón", categoria = "Pasteles", icono = "pastel", visible = false, precioDesde = 12990, tamanos = 1),
+                    cl.emprendulce.app.datos.modelos.ProductoPanel("d", "Galletas de avena", categoria = "Galletas", icono = "galletas", precioDesde = 2900, tamanos = 1, promedio = 4.0, resenas = 3),
+                ),
+                cargando = false, cargadoUnaVez = true, categorias = categorias,
+            ),
+            alRecargar = {}, alFiltrar = {}, alAlternar = {}, alEditar = {}, alNuevo = {}, alAvisoVisto = {},
+        )
+    }
+
+    /** Formulario de producto (editar). */
+    @Test
+    fun editorProducto() = capturar("14_editor_producto") {
+        cl.emprendulce.app.ui.pantallas.productos.EditorProducto(
+            cl.emprendulce.app.ui.pantallas.productos.EstadoProductos(
+                cargando = false, categorias = categorias,
+                alergenos = listOf(cl.emprendulce.app.datos.modelos.Alergeno(1, "Gluten"), cl.emprendulce.app.datos.modelos.Alergeno(2, "Lactosa"), cl.emprendulce.app.datos.modelos.Alergeno(3, "Huevo"), cl.emprendulce.app.datos.modelos.Alergeno(4, "Frutos secos")),
+                editor = cl.emprendulce.app.ui.pantallas.productos.Editor(
+                    id = "a", nombre = "Torta tres leches", descripcion = "Bizcocho húmedo bañado en tres leches, con merengue.", categoriaId = 1,
+                    personalizable = true, diasAnticipo = 1, alergenos = setOf(1, 2, 3),
+                    tamanos = listOf(
+                        cl.emprendulce.app.ui.pantallas.productos.TamanoEditable("t1", "15 porciones", "15", "18990"),
+                        cl.emprendulce.app.ui.pantallas.productos.TamanoEditable("t2", "25 porciones", "25", "27990"),
+                    ),
+                ),
+            ),
+            alCambiar = {}, alCerrar = {}, alGuardar = {}, alPedirEliminar = {}, alEliminar = {},
+        )
+    }
+
+    /** Mi tienda con la tienda pausada. */
+    @Test
+    fun miTienda() = capturar("15_mi_tienda") {
+        val t = cl.emprendulce.app.datos.modelos.Tienda(
+            nombre = "Pastelería Doña Rosa", historia = "Partimos en la cocina de la casa en 2019.", verificada = true,
+            radioDespachoKm = 5.0, costoDespacho = 2500, instagram = "donarosa.pasteleria",
+            horarios = (1..6).map { cl.emprendulce.app.datos.modelos.Horario(it, "09:00", "19:00") },
+            diasCerrados = listOf(cl.emprendulce.app.datos.modelos.DiaCerrado("x", "2026-12-31", "2027-01-02", "Año nuevo")),
+            pausada = true, mensajePausa = "Volvemos el lunes",
+        )
+        cl.emprendulce.app.ui.pantallas.tienda.TiendaSinEstado(
+            cl.emprendulce.app.ui.pantallas.tienda.EstadoTienda(tienda = t, form = cl.emprendulce.app.ui.pantallas.tienda.TiendaViewModel.aFormulario(t), cargando = false, cambios = true),
+            rosa, alVolver = {}, alRecargar = {}, alCambiar = {}, alGuardar = {}, alAgregarCerrado = { _, _, _ -> }, alBorrarCerrado = {}, alAvisoVisto = {},
+        )
+    }
+
+    /** Inventario con el aviso de lo que se acaba (boceto 08). */
+    @Test
+    fun inventario() = capturar("16_inventario") {
+        cl.emprendulce.app.ui.pantallas.inventario.InventarioSinEstado(
+            cl.emprendulce.app.ui.pantallas.inventario.EstadoInventario(
+                resumen = cl.emprendulce.app.datos.modelos.ResumenInventario(
+                    insumos = listOf(
+                        cl.emprendulce.app.datos.modelos.Insumo("1", "Huevos", "unidad", 12.0, 30.0, 180, porAcabarse = true, nivel = 0.2, faltaManana = 18.0, enRecetas = 3),
+                        cl.emprendulce.app.datos.modelos.Insumo("2", "Manjar", "kg", 0.5, 3.0, 4200, porAcabarse = true, nivel = 0.08),
+                        cl.emprendulce.app.datos.modelos.Insumo("3", "Harina sin gluten", "kg", 3.0, 4.0, 3900, porAcabarse = true, nivel = 0.38),
+                        cl.emprendulce.app.datos.modelos.Insumo("4", "Leche condensada", "unidad", 14.0, 6.0, 1890, nivel = 1.0),
+                        cl.emprendulce.app.datos.modelos.Insumo("5", "Azúcar", "kg", 9.0, 4.0, 990, nivel = 1.0),
+                    ),
+                    porAcabarse = 3,
+                    aviso = "Huevos, Manjar y Harina sin gluten. Con los pedidos de mañana te faltarían 18 huevos.",
+                ),
+                cargando = false,
+            ),
+            alVolver = {}, alRecargar = {}, alBuscar = {}, alAbrirAjuste = {}, alAjustar = {}, alNuevo = {}, alEditar = {},
+            alCambiar = {}, alCerrar = {}, alGuardar = {}, alPedirEliminar = {}, alEliminar = {}, alAvisoVisto = {}, alPedirProveedor = {},
+        )
+    }
 }

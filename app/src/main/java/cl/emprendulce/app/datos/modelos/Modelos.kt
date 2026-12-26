@@ -310,3 +310,149 @@ data class ResumenGanancias(
     val merma: MermaMes = MermaMes(),
     val proximoPago: ProximoPago? = null,
 )
+
+// ---------- Catálogo (panel de la pastelería, el mismo que usa la web) ----------
+
+/** Un producto en la lista del panel. promedio y resenas: sus reseñas publicadas. */
+@Serializable
+data class ProductoPanel(
+    val id: String,
+    val nombre: String,
+    val foto: String? = null,
+    val categoria: String = "",
+    val icono: String? = null,
+    val visible: Boolean = true,
+    val vegano: Boolean = false,
+    val precioDesde: Int = 0,
+    val tamanos: Int = 0,
+    val promedio: Double = 0.0,
+    val resenas: Int = 0,
+)
+
+/** Un tamaño con su precio (id null = tamaño nuevo). */
+@Serializable
+data class TamanoProducto(val id: String? = null, val nombre: String, val porciones: Int? = null, val precio: Int)
+
+/** Un producto para editar (GET /catalogo/panel/productos/{id}) y lo que se manda al guardar. */
+@Serializable
+data class EdicionProducto(
+    val id: String? = null,
+    val nombre: String = "",
+    val descripcion: String? = null,
+    val foto: String? = null,
+    val categoriaId: Int = 1,
+    val esVegano: Boolean = false,
+    val sinGluten: Boolean = false,
+    val personalizable: Boolean = false,
+    val diasAnticipo: Int = 0,
+    val visible: Boolean = true,
+    val tamanos: List<TamanoProducto> = emptyList(),
+    val alergenos: List<Int> = emptyList(),
+)
+
+/** Lo que se manda para crear o editar un producto (las reglas las revisa Catálogo). */
+@Serializable
+data class FormProducto(
+    val nombre: String,
+    val descripcion: String?,
+    val categoriaId: Int,
+    val esVegano: Boolean,
+    val sinGluten: Boolean,
+    val personalizable: Boolean,
+    val diasAnticipo: Int,
+    val tamanos: List<TamanoProducto>,
+    val alergenos: List<Int>,
+)
+
+@Serializable
+data class Categoria(val id: Int, val nombre: String, val slug: String = "", val icono: String? = null)
+
+@Serializable
+data class Alergeno(val id: Int, val nombre: String)
+
+@Serializable
+data class CambiarVisible(val visible: Boolean)
+
+@Serializable
+data class IdCreado(val id: String)
+
+/** Un día con su horario. dia: 0 domingo ... 6 sábado. */
+@Serializable
+data class Horario(val dia: Int, val abre: String, val cierra: String)
+
+/** Un período cerrado (vacaciones o feriado). Fechas "2026-12-31". */
+@Serializable
+data class DiaCerrado(val id: String, val desde: String, val hasta: String, val motivo: String? = null)
+
+@Serializable
+data class NuevoCerrado(val desde: String, val hasta: String, val motivo: String?)
+
+/** Mi tienda (GET /catalogo/panel/tienda). */
+@Serializable
+data class Tienda(
+    val nombre: String,
+    val slug: String = "",
+    val direccion: String? = null,
+    val comuna: String? = null,
+    val historia: String? = null,
+    val fotoChef: String? = null,
+    val fotoLocal: String? = null,
+    val tema: String = "frutilla-crema",
+    val radioDespachoKm: Double = 0.0,
+    val costoDespacho: Int = 0,
+    val verificada: Boolean = false,
+    val horarios: List<Horario> = emptyList(),
+    val instagram: String? = null,
+    val whatsapp: String? = null,
+    val pausada: Boolean = false,
+    val mensajePausa: String? = null,
+    val diasCerrados: List<DiaCerrado> = emptyList(),
+)
+
+/** Lo que se manda al guardar Mi tienda (las fotos no se tocan aquí). */
+@Serializable
+data class FormTienda(
+    val historia: String?,
+    val tema: String,
+    val radioDespachoKm: Double,
+    val costoDespacho: Int,
+    val horarios: List<Horario>,
+    val instagram: String?,
+    val whatsapp: String?,
+    val pausada: Boolean,
+    val mensajePausa: String?,
+)
+
+// ---------- Inventario (microservicio Producción) ----------
+
+/** Un insumo. faltaManana: lo que faltaría con los pedidos de mañana. nivel: barra de 0 a 1. */
+@Serializable
+data class Insumo(
+    val id: String,
+    val nombre: String,
+    val unidad: String,
+    val stock: Double,
+    val minimo: Double,
+    val costo: Int = 0,
+    val venceEn: String? = null,
+    val porAcabarse: Boolean = false,
+    val nivel: Double = 0.0,
+    val faltaManana: Double = 0.0,
+    val enRecetas: Int = 0,
+)
+
+/** El inventario con el aviso de arriba (null si no hay nada que avisar). */
+@Serializable
+data class ResumenInventario(val insumos: List<Insumo> = emptyList(), val porAcabarse: Int = 0, val aviso: String? = null)
+
+/** Lo que se manda al agregar o editar un insumo. */
+@Serializable
+data class FormInsumo(val nombre: String, val unidad: String, val stock: Double, val minimo: Double, val costo: Int, val venceEn: String? = null)
+
+/** Cuánto sumar o restar al stock. */
+@Serializable
+data class AjusteStock(val cantidad: Double)
+
+/** El stock después de un ajuste. */
+@Serializable
+data class StockNuevo(val stock: Double)

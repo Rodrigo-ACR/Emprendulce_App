@@ -33,7 +33,12 @@ import cl.emprendulce.app.ui.pantallas.pedidos.PedidosViewModel
 import cl.emprendulce.app.ui.pantallas.pedidos.Pestana
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import cl.emprendulce.app.ui.pantallas.proximamente.PantallaProximamente
+import cl.emprendulce.app.ui.pantallas.productos.PantallaProductos
+import cl.emprendulce.app.ui.pantallas.productos.ProductosViewModel
+import cl.emprendulce.app.ui.pantallas.tienda.PantallaTienda
+import cl.emprendulce.app.ui.pantallas.inventario.InventarioViewModel
+import cl.emprendulce.app.ui.pantallas.inventario.PantallaInventario
+import cl.emprendulce.app.ui.pantallas.tienda.TiendaViewModel
 import cl.emprendulce.app.ui.tema.Colores
 
 /**
@@ -51,9 +56,15 @@ fun PantallaPrincipal(usuario: UsuarioVista, contenedor: Contenedor, alSalir: ()
     var enMerma by rememberSaveable { mutableStateOf(false) }
     val gananciasVm: GananciasViewModel = viewModel { GananciasViewModel(contenedor.produccion) }
     var enGanancias by rememberSaveable { mutableStateOf(false) }
+    val productosVm: ProductosViewModel = viewModel { ProductosViewModel(contenedor.catalogo) }
+    val tiendaVm: TiendaViewModel = viewModel { TiendaViewModel(contenedor.catalogo) }
+    var enTienda by rememberSaveable { mutableStateOf(false) }
+    val inventarioVm: InventarioViewModel = viewModel { InventarioViewModel(contenedor.produccion) }
+    var enInventario by rememberSaveable { mutableStateOf(false) }
+    val productos by productosVm.estado.collectAsStateWithLifecycle()
 
     // Esta parte hace que "atrás" vuelva a Inicio desde cualquier otra sección
-    BackHandler(enabled = seccion != Seccion.Inicio && !enMerma && !enGanancias) { seccion = Seccion.Inicio }
+    BackHandler(enabled = seccion != Seccion.Inicio && !enMerma && !enGanancias && !enTienda && !enInventario && productos.editor == null) { seccion = Seccion.Inicio }
     val pedidos by pedidosVm.estado.collectAsStateWithLifecycle()
 
     Box(Modifier.fillMaxSize().background(Colores.Fondo)) {
@@ -68,20 +79,20 @@ fun PantallaPrincipal(usuario: UsuarioVista, contenedor: Contenedor, alSalir: ()
                 )
                 Seccion.Pedidos -> PantallaPedidos(pedidosVm)
                 Seccion.Produccion -> PantallaProduccion(produccionVm)
-                Seccion.Productos -> PantallaProximamente(
-                    "Productos",
-                    "Tu catálogo, precios, fotos y recetas.",
-                )
+                Seccion.Productos -> PantallaProductos(productosVm)
                 Seccion.Mas -> when {
                     enMerma -> PantallaMerma(mermaVm, alVolver = { enMerma = false })
                     enGanancias -> PantallaGanancias(gananciasVm, alVolver = { enGanancias = false })
-                    else -> PantallaMas(usuario, alSalir, alAbrirMerma = { enMerma = true }, alAbrirGanancias = { enGanancias = true })
+                    enTienda -> PantallaTienda(tiendaVm, usuario, alVolver = { enTienda = false })
+                    enInventario -> PantallaInventario(inventarioVm, usuario.primerNombre, alVolver = { enInventario = false })
+                    else -> PantallaMas(usuario, alSalir, alAbrirMerma = { enMerma = true }, alAbrirGanancias = { enGanancias = true }, alAbrirTienda = { enTienda = true }, alAbrirInventario = { enInventario = true })
                 }
             }
         }
         // 2. Menú de abajo, encima del contenido
         // El menú se esconde en el detalle de un pedido (ahí van los botones de aceptar y rechazar)
-        val tapado = (seccion == Seccion.Pedidos && pedidos.abierto != null) || (seccion == Seccion.Mas && (enMerma || enGanancias))
+        val tapado = (seccion == Seccion.Pedidos && pedidos.abierto != null) || (seccion == Seccion.Mas && (enMerma || enGanancias || enTienda || enInventario)) ||
+            (seccion == Seccion.Productos && productos.editor != null)
         if (!tapado) MenuInferior(
             actual = seccion,
             alElegir = { seccion = it },

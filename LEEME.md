@@ -97,5 +97,5 @@ gradlew recordRoborazziDebug     guarda una captura de cada pantalla en app/buil
 | 2. Pedidos (aceptar, preparar, entregar, rechazar con motivo y devolución) | Listo |
 | 3. Producción (con sugerencia) y Merma Cero (packs sorpresa) | Listo |
 | 4. Ganancias (por mes, por semana, producto más rentable y Merma Cero) | Listo |
-| 5. Productos, Inventario y Mi tienda | Pendiente |
+| 5. Productos (crear, editar, pausar y borrar), Mi tienda (pausa, tema, horarios y días cerrados) e Inventario (aviso de lo que se acaba y pedido al proveedor) | Listo |
 | 6. Avisos al celular | Pendiente |

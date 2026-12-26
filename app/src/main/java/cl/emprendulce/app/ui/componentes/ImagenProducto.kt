@@ -2,6 +2,7 @@ package cl.emprendulce.app.ui.componentes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,9 +28,10 @@ private val ICONO_VALIDO = Regex("^[a-z0-9-]{1,30}$")
  * Foto de un producto en un cuadrado redondeado.
  * - Si tiene foto: la muestra (si la ruta es relativa, le pone delante la dirección del servidor).
  * - Si no tiene: dibuja el ícono de su categoría (los mismos SVG de la web, guardados en assets/categorias).
+ * tam: lado del cuadrado; null = el tamaño lo da el modifier (por ejemplo, ancho completo).
  */
 @Composable
-fun ImagenProducto(foto: String?, icono: String?, tam: Dp = 56.dp, fondo: Color = Colores.Portada, modifier: Modifier = Modifier) {
+fun ImagenProducto(foto: String?, icono: String?, tam: Dp? = 56.dp, fondo: Color = Colores.Portada, modifier: Modifier = Modifier) {
     val contexto = LocalContext.current
     val base = (contexto.applicationContext as? EmprendulceApp)?.contenedor?.urlServidor.orEmpty()
 
@@ -42,14 +44,15 @@ fun ImagenProducto(foto: String?, icono: String?, tam: Dp = 56.dp, fondo: Color 
     }
     val nombreIcono = icono?.takeIf { ICONO_VALIDO.matches(it) } ?: "torta"
 
-    Box(contentAlignment = Alignment.Center, modifier = modifier.size(tam).clip(RoundedCornerShape(14.dp)).background(fondo)) {
+    val tamano = if (tam != null) modifier.size(tam) else modifier
+    Box(contentAlignment = Alignment.Center, modifier = tamano.clip(RoundedCornerShape(14.dp)).background(fondo)) {
         if (modelo != null) {
-            AsyncImage(model = modelo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(tam))
+            AsyncImage(model = modelo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
             AsyncImage(
                 model = ImageRequest.Builder(contexto).data("file:///android_asset/categorias/$nombreIcono.svg").decoderFactory(SvgDecoder.Factory()).build(),
                 contentDescription = null,
-                modifier = Modifier.size(tam).padding(tam / 6),
+                modifier = Modifier.fillMaxSize().padding(if (tam != null) tam / 6 else 22.dp),
             )
         }
     }

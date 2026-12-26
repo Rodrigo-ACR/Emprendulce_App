@@ -72,6 +72,22 @@ class ProduccionViewModelTest {
             mesesPedidos += mes
             return cl.emprendulce.app.datos.modelos.ResumenGanancias(mes ?: "2026-12", ventas = if (mes == "2026-11") 100 else 200)
         }
+
+        // Inventario en memoria
+        val insumos = mutableListOf(cl.emprendulce.app.datos.modelos.Insumo("h", "Huevos", "unidad", 12.0, 30.0, porAcabarse = true))
+        override suspend fun inventario() = cl.emprendulce.app.datos.modelos.ResumenInventario(insumos.toList(), insumos.count { it.porAcabarse })
+        override suspend fun crearInsumo(f: cl.emprendulce.app.datos.modelos.FormInsumo): cl.emprendulce.app.datos.modelos.IdCreado {
+            insumos += cl.emprendulce.app.datos.modelos.Insumo("n${insumos.size}", f.nombre, f.unidad, f.stock, f.minimo, f.costo, porAcabarse = f.stock <= f.minimo)
+            return cl.emprendulce.app.datos.modelos.IdCreado("n")
+        }
+        override suspend fun editarInsumo(id: String, f: cl.emprendulce.app.datos.modelos.FormInsumo): Response<Unit> = Response.success(Unit)
+        override suspend fun ajustarInsumo(id: String, a: cl.emprendulce.app.datos.modelos.AjusteStock): cl.emprendulce.app.datos.modelos.StockNuevo {
+            val i = insumos.indexOfFirst { it.id == id }
+            val nuevo = maxOf(0.0, insumos[i].stock + a.cantidad)
+            insumos[i] = insumos[i].copy(stock = nuevo, porAcabarse = nuevo <= insumos[i].minimo)
+            return cl.emprendulce.app.datos.modelos.StockNuevo(nuevo)
+        }
+        override suspend fun eliminarInsumo(id: String): Response<Unit> { insumos.removeAll { it.id == id }; return Response.success(Unit) }
     }
 
     private val despachador = StandardTestDispatcher()
@@ -174,5 +190,26 @@ class ProduccionViewModelTest {
         vm.cargar("2026-11"); advanceUntilIdle()
         assertEquals(100L, vm.estado.value.resumen!!.ventas)
         assertEquals(listOf(null, "2026-11"), api.mesesPedidos)
+    }
+
+    /** Inventario: sumar al stock recarga y saca el insumo de "por acabarse"; agregar valida y guarda. */
+    @Test
+    fun inventarioAjustaYAgrega() = runTest {
+        val api = ApiFalsa()
+        val vm = cl.emprendulce.app.ui.pantallas.inventario.InventarioViewModel(cl.emprendulce.app.datos.produccion.RepositorioProduccion(api))
+        vm.cargar(); advanceUntilIdle()
+        assertEquals(1, vm.estado.value.resumen?.porAcabarse)
+        vm.abrirAjuste(vm.estado.value.resumen!!.insumos[0])
+        vm.ajustar(30.0); advanceUntilIdle()
+        assertEquals(42.0, vm.estado.value.resumen!!.insumos[0].stock, 0.0)
+        assertEquals(0, vm.estado.value.resumen?.porAcabarse)
+        assertEquals("Huevos: quedan 42 unidades.", vm.estado.value.aviso)
+        // Sin nombre no se manda
+        vm.nuevo(); vm.guardar(); advanceUntilIdle()
+        assertEquals("Ponle nombre al insumo.", vm.estado.value.editor?.error)
+        vm.cambiar { it.copy(nombre = "Manjar", unidad = "kg", stock = "0,5", minimo = "3") }
+        vm.guardar(); advanceUntilIdle()
+        assertEquals(null, vm.estado.value.editor)
+        assertEquals(2, vm.estado.value.resumen?.insumos?.size)
     }
 }

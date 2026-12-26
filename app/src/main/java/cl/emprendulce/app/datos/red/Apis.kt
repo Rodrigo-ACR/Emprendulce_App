@@ -1,6 +1,16 @@
 package cl.emprendulce.app.datos.red
 
+import cl.emprendulce.app.datos.modelos.Alergeno
+import cl.emprendulce.app.datos.modelos.CambiarVisible
 import cl.emprendulce.app.datos.modelos.CambioEstado
+import cl.emprendulce.app.datos.modelos.Categoria
+import cl.emprendulce.app.datos.modelos.EdicionProducto
+import cl.emprendulce.app.datos.modelos.FormProducto
+import cl.emprendulce.app.datos.modelos.FormTienda
+import cl.emprendulce.app.datos.modelos.IdCreado
+import cl.emprendulce.app.datos.modelos.NuevoCerrado
+import cl.emprendulce.app.datos.modelos.ProductoPanel
+import cl.emprendulce.app.datos.modelos.Tienda
 import cl.emprendulce.app.datos.modelos.PedidoPanel
 import cl.emprendulce.app.datos.modelos.RespuestaSesion
 import cl.emprendulce.app.datos.modelos.RespuestaVerificar
@@ -8,7 +18,11 @@ import cl.emprendulce.app.datos.modelos.Resumen
 import cl.emprendulce.app.datos.modelos.UsuarioVista
 import cl.emprendulce.app.datos.modelos.Verificar
 import retrofit2.Response
+import cl.emprendulce.app.datos.modelos.AjusteStock
+import cl.emprendulce.app.datos.modelos.FormInsumo
 import cl.emprendulce.app.datos.modelos.MermaHoy
+import cl.emprendulce.app.datos.modelos.ResumenInventario
+import cl.emprendulce.app.datos.modelos.StockNuevo
 import cl.emprendulce.app.datos.modelos.PackMerma
 import cl.emprendulce.app.datos.modelos.PedidoPacks
 import cl.emprendulce.app.datos.modelos.ProduccionHoy
@@ -102,4 +116,76 @@ interface ApiProduccion {
     /** Ventas, comisión y ganancia de un mes ("2026-12"; null = el actual). */
     @GET("ganancias")
     suspend fun ganancias(@Query("mes") mes: String?): ResumenGanancias
+
+    /** Insumos con el aviso de los que se están acabando. */
+    @GET("inventario")
+    suspend fun inventario(): ResumenInventario
+
+    /** Agrega un insumo. */
+    @POST("inventario")
+    suspend fun crearInsumo(@Body f: FormInsumo): IdCreado
+
+    /** Edita un insumo. */
+    @PUT("inventario/{id}")
+    suspend fun editarInsumo(@Path("id") id: String, @Body f: FormInsumo): Response<Unit>
+
+    /** Suma o resta al stock. */
+    @POST("inventario/{id}/ajuste")
+    suspend fun ajustarInsumo(@Path("id") id: String, @Body a: AjusteStock): StockNuevo
+
+    /** Borra un insumo. */
+    @DELETE("inventario/{id}")
+    suspend fun eliminarInsumo(@Path("id") id: String): Response<Unit>
+}
+
+/** Microservicio de Catálogo (a través del BFF): productos y Mi tienda, las mismas rutas del panel web. */
+interface ApiCatalogo {
+
+    /** Categorías (Tortas, Kuchen...). Pública. */
+    @GET("catalogo/categorias")
+    suspend fun categorias(): List<Categoria>
+
+    /** Alérgenos para marcar en los productos. Pública. */
+    @GET("catalogo/alergenos")
+    suspend fun alergenos(): List<Alergeno>
+
+    /** Mis productos (también los pausados). */
+    @GET("catalogo/panel/productos")
+    suspend fun productos(): List<ProductoPanel>
+
+    /** Un producto mío para editar. */
+    @GET("catalogo/panel/productos/{id}")
+    suspend fun producto(@Path("id") id: String): EdicionProducto
+
+    /** Crea un producto. */
+    @POST("catalogo/panel/productos")
+    suspend fun crear(@Body f: FormProducto): IdCreado
+
+    /** Edita un producto mío. */
+    @PUT("catalogo/panel/productos/{id}")
+    suspend fun editar(@Path("id") id: String, @Body f: FormProducto): Response<Unit>
+
+    /** Muestra o pausa un producto en la tienda. */
+    @PATCH("catalogo/panel/productos/{id}/visible")
+    suspend fun visible(@Path("id") id: String, @Body c: CambiarVisible): Response<Unit>
+
+    /** Elimina un producto (deja de verse; los pedidos viejos lo siguen mostrando). */
+    @DELETE("catalogo/panel/productos/{id}")
+    suspend fun eliminar(@Path("id") id: String): Response<Unit>
+
+    /** Mi tienda. */
+    @GET("catalogo/panel/tienda")
+    suspend fun tienda(): Tienda
+
+    /** Guarda Mi tienda y la devuelve como quedó. */
+    @PUT("catalogo/panel/tienda")
+    suspend fun guardarTienda(@Body f: FormTienda): Tienda
+
+    /** Agrega un período cerrado. */
+    @POST("catalogo/panel/tienda/cerrados")
+    suspend fun agregarCerrado(@Body c: NuevoCerrado): Tienda
+
+    /** Borra un período cerrado. */
+    @DELETE("catalogo/panel/tienda/cerrados/{id}")
+    suspend fun borrarCerrado(@Path("id") id: String): Tienda
 }
