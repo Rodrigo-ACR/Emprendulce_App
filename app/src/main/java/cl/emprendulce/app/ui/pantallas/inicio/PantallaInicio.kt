@@ -3,6 +3,7 @@ package cl.emprendulce.app.ui.pantallas.inicio
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -49,6 +53,7 @@ import cl.emprendulce.app.ui.componentes.BotonTexto
 import cl.emprendulce.app.ui.componentes.Insignia
 import cl.emprendulce.app.ui.componentes.MensajeError
 import cl.emprendulce.app.ui.componentes.Tarjeta
+import cl.emprendulce.app.ui.pantallas.pedidos.estadoVisible
 import cl.emprendulce.app.ui.tema.Colores
 import cl.emprendulce.app.util.Fechas
 
@@ -58,16 +63,24 @@ import cl.emprendulce.app.util.Fechas
  * (Ventas, insumos bajos y las recomendaciones de Miga se agregan cuando existan Ganancias, Inventario y Producción.)
  */
 @Composable
-fun PantallaInicio(usuario: UsuarioVista, pedidos: RepositorioPedidos, alVerPedidos: () -> Unit) {
+fun PantallaInicio(usuario: UsuarioVista, pedidos: RepositorioPedidos, alVerPedidos: () -> Unit, alAbrirPedido: (String) -> Unit) {
     val vm: InicioViewModel = viewModel { InicioViewModel(pedidos) }
     val estado by vm.estado.collectAsStateWithLifecycle()
-    InicioSinEstado(usuario, estado, alRecargar = vm::cargar, alVerPedidos = alVerPedidos)
+    // Cada vez que se vuelve a Inicio se recarga (así se ven al tiro los pedidos que se movieron en Pedidos)
+    LaunchedEffect(Unit) { vm.cargar() }
+    InicioSinEstado(usuario, estado, alRecargar = vm::cargar, alVerPedidos = alVerPedidos, alAbrirPedido = alAbrirPedido)
 }
 
 /** Lo que se dibuja en Inicio a partir del estado (separado del ViewModel para poder probarlo con datos de ejemplo). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InicioSinEstado(usuario: UsuarioVista, estado: EstadoInicio, alRecargar: () -> Unit, alVerPedidos: () -> Unit) {
+fun InicioSinEstado(
+    usuario: UsuarioVista,
+    estado: EstadoInicio,
+    alRecargar: () -> Unit,
+    alVerPedidos: () -> Unit,
+    alAbrirPedido: (String) -> Unit = {},
+) {
     PullToRefreshBox(
         isRefreshing = estado.cargando && estado.resumen != null,
         onRefresh = alRecargar,
@@ -95,7 +108,7 @@ fun InicioSinEstado(usuario: UsuarioVista, estado: EstadoInicio, alRecargar: () 
                 }
                 else -> {
                     estado.error?.let { MensajeError(it); Spacer(Modifier.height(12.dp)) }
-                    Contenido(resumen, alVerPedidos)
+                    Contenido(resumen, alVerPedidos, alAbrirPedido)
                 }
             }
         }
@@ -122,7 +135,7 @@ private fun Encabezado(usuario: UsuarioVista) {
 
 /** Las tarjetas con números, lo más pedido y las próximas entregas. */
 @Composable
-private fun Contenido(r: Resumen, alVerPedidos: () -> Unit) {
+private fun Contenido(r: Resumen, alVerPedidos: () -> Unit, alAbrirPedido: (String) -> Unit) {
     val a = r.ahora
 
     // 1. Por aceptar: destacada en frutilla si hay pedidos esperando
@@ -181,7 +194,7 @@ private fun Contenido(r: Resumen, alVerPedidos: () -> Unit) {
         SinPedidos()
     } else {
         r.proximas.forEach { p ->
-            FilaProxima(p)
+            FilaProxima(p) { alAbrirPedido(p.codigo) }
             Spacer(Modifier.height(10.dp))
         }
     }
@@ -229,9 +242,9 @@ private fun Semana(r: Resumen) {
 
 /** Una próxima entrega: clienta, código, cuándo y si es retiro o despacho. */
 @Composable
-private fun FilaProxima(p: Proxima) {
+private fun FilaProxima(p: Proxima, alAbrir: () -> Unit) {
     val (texto, fondo, color) = estadoVisible(p.estado)
-    Tarjeta(Modifier.fillMaxWidth()) {
+    Tarjeta(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClickLabel = "Ver el pedido", onClick = alAbrir)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(p.clienta, style = MaterialTheme.typography.titleMedium, color = Colores.Texto)
@@ -256,16 +269,6 @@ private fun FilaProxima(p: Proxima) {
             Text(if (despacho) "Despacho" else "Retiro en tienda", style = MaterialTheme.typography.bodySmall, color = Colores.Texto)
         }
     }
-}
-
-/** Nombre y colores de cada estado del pedido (los mismos del panel web). */
-private fun estadoVisible(estado: String): Triple<String, Color, Color> = when (estado) {
-    "pagado" -> Triple("Nuevo", Colores.Portada, Colores.Primario)
-    "aceptado" -> Triple("Aceptado", Colores.AvisoFondo, Colores.CafeClaro)
-    "preparando" -> Triple("Preparando", Colores.AvisoFondo, Colores.CafeClaro)
-    "listo" -> Triple("Listo", Colores.ExitoFondo, Colores.Exito)
-    "en_camino" -> Triple("En camino", Colores.SecundarioFondo, Colores.Texto)
-    else -> Triple(estado.replace('_', ' '), Colores.Borde, Colores.Texto)
 }
 
 /** Cuando no hay entregas pendientes. */

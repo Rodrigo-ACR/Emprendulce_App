@@ -15,5 +15,7 @@ class EmprendulceApp : Application() {
     override fun onCreate() {
         super.onCreate()
         contenedor = Contenedor(this)
+        // Canales de avisos (pedidos, inventario y resumen): se crean una vez y la persona los ajusta en Android
+        cl.emprendulce.app.avisos.Canales.crear(this)
     }
 }

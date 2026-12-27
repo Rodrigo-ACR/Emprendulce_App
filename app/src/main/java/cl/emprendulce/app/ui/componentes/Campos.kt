@@ -91,12 +91,13 @@ fun CampoTexto(
 fun CampoClave(
     etiqueta: String,
     estado: TextFieldState,
+    mostrar: Boolean,
+    alCambiarMostrar: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     alTerminar: () -> Unit = {},
     error: Boolean = false,
     activo: Boolean = true,
 ) {
-    var mostrar by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxWidth()) {
         Text(etiqueta, style = MaterialTheme.typography.labelMedium, color = Colores.Texto)
         Spacer(Modifier.height(6.dp))
@@ -111,7 +112,7 @@ fun CampoClave(
             textObfuscationMode = if (mostrar) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
             onKeyboardAction = { alTerminar() },
-            trailingIcon = { BotonTexto(if (mostrar) "Ocultar" else "Mostrar", { mostrar = !mostrar }) },
+            trailingIcon = { BotonTexto(if (mostrar) "Ocultar" else "Mostrar", { alCambiarMostrar(!mostrar) }) },
             colors = coloresCampo(),
         )
     }
