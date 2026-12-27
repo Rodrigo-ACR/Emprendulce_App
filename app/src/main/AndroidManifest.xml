@@ -2,8 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Solo pide internet: nada de contactos, ubicación ni archivos por ahora -->
+    <!-- Internet y avisos al celular: nada de contactos, ubicación ni archivos -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 13 o más nuevo pregunta si se permiten los avisos (pedidos nuevos, insumos, resumen) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!--
       allowBackup en false y reglas de extracción: los datos de la sesión no se copian
@@ -23,14 +25,35 @@
         android:theme="@style/Theme.Emprendulce.Splash"
         tools:targetApi="36">
 
+        <!-- Avisos que llegan con la app cerrada: ícono, color y canal por defecto -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_aviso" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/frutilla" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="pedidos" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Recibe los avisos y el token nuevo del celular (solo Firebase lo puede llamar) -->
+        <service
+            android:name=".avisos.ServicioAvisos"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

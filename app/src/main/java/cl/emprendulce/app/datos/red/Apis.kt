@@ -189,3 +189,23 @@ interface ApiCatalogo {
     @DELETE("catalogo/panel/tienda/cerrados/{id}")
     suspend fun borrarCerrado(@Path("id") id: String): Tienda
 }
+
+/** Avisos al celular y su historial (microservicio Notificaciones, por el BFF). */
+interface ApiNotificaciones {
+
+    /** Registra o renueva este celular. */
+    @POST("notificaciones/dispositivos")
+    suspend fun registrar(@Body d: cl.emprendulce.app.datos.modelos.DispositivoPush): Response<Unit>
+
+    /** Quita este celular (al cerrar sesión). */
+    @POST("notificaciones/dispositivos/quitar")
+    suspend fun quitar(@Body d: cl.emprendulce.app.datos.modelos.DispositivoPush): Response<Unit>
+
+    /** Los últimos 50 avisos. */
+    @GET("notificaciones/avisos")
+    suspend fun historial(): cl.emprendulce.app.datos.modelos.HistorialAvisos
+
+    /** Marca todos como leídos. */
+    @POST("notificaciones/avisos/leidas")
+    suspend fun marcarLeidas(): Response<Unit>
+}

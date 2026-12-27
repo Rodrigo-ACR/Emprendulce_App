@@ -358,4 +358,22 @@ class PantallasTest {
             alCambiar = {}, alCerrar = {}, alGuardar = {}, alPedirEliminar = {}, alEliminar = {}, alAvisoVisto = {}, alPedirProveedor = {},
         )
     }
+
+    /** Notificaciones: aviso de permiso apagado y el historial agrupado. */
+    @Test
+    fun avisos() = capturar("17_avisos") {
+        val hace = java.time.Instant.now()
+        cl.emprendulce.app.ui.pantallas.avisos.AvisosSinEstado(
+            cl.emprendulce.app.ui.pantallas.avisos.EstadoAvisos(
+                avisos = listOf(
+                    cl.emprendulce.app.datos.modelos.Aviso("1", "pedido_nuevo", "Pedido nuevo ED-20512", "Camila pidió 2 productos para el sábado 26 de diciembre, 14:00. Acéptalo antes de las 13:05.", "pedido:ED-20512", false, hace.minusSeconds(300)),
+                    cl.emprendulce.app.datos.modelos.Aviso("2", "pedido_por_vencer", "Quedan 5 minutos para aceptar ED-20510", "Si no lo aceptas, se cancela solo y se le devuelve la plata a Javiera.", "pedido:ED-20510", false, hace.minusSeconds(1200)),
+                    cl.emprendulce.app.datos.modelos.Aviso("3", "stock_bajo", "Se está acabando: Huevos", "Quedan 12 unidades. Súmalo al pedido del proveedor.", "inventario", true, hace.minusSeconds(3600)),
+                    cl.emprendulce.app.datos.modelos.Aviso("4", "resumen_dia", "Buenos días, hoy tienes 5 pedidos", "Hornear: 3 productos. Por acabarse: Huevos y Manjar.", "produccion", true, hace.minusSeconds(86400)),
+                ),
+                cargando = false, cargadoUnaVez = true, permitidos = false,
+            ),
+            alVolver = {}, alRecargar = {}, alAbrirEnlace = {}, alActivar = {},
+        )
+    }
 }

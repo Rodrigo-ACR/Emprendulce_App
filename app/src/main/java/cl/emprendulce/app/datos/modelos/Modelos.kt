@@ -456,3 +456,25 @@ data class AjusteStock(val cantidad: Double)
 /** El stock después de un ajuste. */
 @Serializable
 data class StockNuevo(val stock: Double)
+
+// ---------- Avisos al celular (microservicio Notificaciones) ----------
+
+/** Un aviso del historial. enlace: a dónde lleva al tocarlo ("pedido:ED-20512", "inventario", "produccion"). */
+@Serializable
+data class Aviso(
+    val id: String,
+    val tipo: String,
+    val titulo: String,
+    val cuerpo: String? = null,
+    val enlace: String? = null,
+    val leida: Boolean = false,
+    @Serializable(with = FechaFlexible::class) val creadoEn: Instant? = null,
+)
+
+/** Los últimos avisos y cuántos no se han leído. */
+@Serializable
+data class HistorialAvisos(val avisos: List<Aviso> = emptyList(), val sinLeer: Int = 0)
+
+/** El token de este celular para recibir avisos. */
+@Serializable
+data class DispositivoPush(val token: String, val modelo: String? = null)

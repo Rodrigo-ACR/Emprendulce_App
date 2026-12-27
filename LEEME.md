@@ -89,6 +89,13 @@ gradlew testDebugUnitTest        corre las pruebas
 gradlew recordRoborazziDebug     guarda una captura de cada pantalla en app/build/outputs/roborazzi
 ```
 
+## Avisos al celular
+
+- Usa Firebase Cloud Messaging (gratis). La app pide el permiso una vez (Android 13 o más nuevo) y registra el celular al entrar; al cerrar sesión lo quita.
+- Tres canales que la pastelería puede ajustar en Android: **Pedidos** (alta prioridad), **Inventario** y **Resumen de la mañana**.
+- Al tocar un aviso se abre el pedido, el inventario o la producción del día. Solo se aceptan enlaces con forma conocida (`pedido:ED-20512`, `inventario`, `produccion`).
+- Para que lleguen de verdad, el servidor necesita la llave de la cuenta de servicio (ver `infraestructura/claves/firebase/LEEME.md` en el repo Emprendulce). Sin ella, los avisos igual quedan en Más > Notificaciones.
+
 ## Avance
 
 | Parte | Estado |
@@ -98,4 +105,4 @@ gradlew recordRoborazziDebug     guarda una captura de cada pantalla en app/buil
 | 3. Producción (con sugerencia) y Merma Cero (packs sorpresa) | Listo |
 | 4. Ganancias (por mes, por semana, producto más rentable y Merma Cero) | Listo |
 | 5. Productos (crear, editar, pausar y borrar), Mi tienda (pausa, tema, horarios y días cerrados) e Inventario (aviso de lo que se acaba y pedido al proveedor) | Listo |
-| 6. Avisos al celular | Pendiente |
+| 6. Avisos al celular (pedido nuevo, por vencer y vencido, insumo por acabarse, resumen de las 8:00) y Más > Notificaciones | Listo |

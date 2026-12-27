@@ -36,6 +36,8 @@ class RepositorioSesion(
     private val auth: FirebaseAuth?,
     private val api: ApiUsuarios,
     private val cookies: CookiesCifradas,
+    /** Lo que se hace antes de salir mientras el token todavía sirve (quitar este celular de los avisos). */
+    private val antesDeSalir: suspend () -> Unit = {},
 ) {
 
     /** true si falta el archivo google-services.json (Firebase sin configurar). */
@@ -97,6 +99,7 @@ class RepositorioSesion(
      * y después en el teléfono. Si no hay internet, igual se sale en el teléfono.
      */
     suspend fun salir() {
+        runCatching { antesDeSalir() }
         runCatching { api.salir() }.onFailure { /* sin internet: igual se sale en el teléfono */ }
         cerrarLocal()
     }

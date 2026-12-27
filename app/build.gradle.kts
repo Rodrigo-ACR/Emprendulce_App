@@ -85,6 +85,7 @@ dependencies {
     // Firebase Auth (la misma cuenta que en la web)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
+    implementation(libs.firebase.messaging)   // avisos al celular (Firebase Cloud Messaging, gratis)
     implementation(libs.coroutines.play)
 
     // Conexión con el BFF

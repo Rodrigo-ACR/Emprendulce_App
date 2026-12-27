@@ -1,6 +1,17 @@
 package cl.emprendulce.app.ui.pantallas.principal
 
+import android.Manifest
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import cl.emprendulce.app.avisos.Destino
+import cl.emprendulce.app.avisos.Enlaces
+import cl.emprendulce.app.ui.pantallas.avisos.AvisosViewModel
+import cl.emprendulce.app.ui.pantallas.avisos.PantallaAvisos
+import cl.emprendulce.app.ui.pantallas.avisos.permitidos
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -62,9 +73,40 @@ fun PantallaPrincipal(usuario: UsuarioVista, contenedor: Contenedor, alSalir: ()
     val inventarioVm: InventarioViewModel = viewModel { InventarioViewModel(contenedor.produccion) }
     var enInventario by rememberSaveable { mutableStateOf(false) }
     val productos by productosVm.estado.collectAsStateWithLifecycle()
+    val avisosVm: AvisosViewModel = viewModel { AvisosViewModel(contenedor.avisos) }
+    var enAvisos by rememberSaveable { mutableStateOf(false) }
+    val contexto = LocalContext.current
+
+    /** Cierra lo que esté abierto encima de Más (Merma, Ganancias, Mi tienda, Inventario, Avisos). */
+    fun cerrarEncima() { enMerma = false; enGanancias = false; enTienda = false; enInventario = false; enAvisos = false }
+
+    /** Lleva a donde apunta un aviso: el pedido, el inventario o la producción del día. */
+    fun irA(enlace: String) {
+        when (val d = Enlaces.leer(enlace)) {
+            is Destino.Pedido -> { cerrarEncima(); pedidosVm.abrir(d.codigo); seccion = Seccion.Pedidos }
+            Destino.Inventario -> { cerrarEncima(); enInventario = true; seccion = Seccion.Mas }
+            Destino.Produccion -> { cerrarEncima(); seccion = Seccion.Produccion }
+            null -> {}
+        }
+    }
+
+    // 1. Avisos al celular: pide el permiso una sola vez (Android 13+) y registra este celular
+    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(usuario.id) {
+        if (Build.VERSION.SDK_INT >= 33 && !permitidos(contexto) && !contenedor.preferencias.pidioPermisoAvisos()) {
+            contenedor.preferencias.marcarPermisoAvisosPedido()
+            pedirPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        contenedor.avisos.registrarEsteCelular()
+    }
+    // 2. Si se tocó un aviso (con la app cerrada o abierta), va a su destino y lo borra
+    val enlace by contenedor.enlacePendiente.collectAsStateWithLifecycle()
+    LaunchedEffect(enlace) {
+        enlace?.let { irA(it); contenedor.enlacePendiente.value = null }
+    }
 
     // Esta parte hace que "atrás" vuelva a Inicio desde cualquier otra sección
-    BackHandler(enabled = seccion != Seccion.Inicio && !enMerma && !enGanancias && !enTienda && !enInventario && productos.editor == null) { seccion = Seccion.Inicio }
+    BackHandler(enabled = seccion != Seccion.Inicio && !enMerma && !enGanancias && !enTienda && !enInventario && !enAvisos && productos.editor == null) { seccion = Seccion.Inicio }
     val pedidos by pedidosVm.estado.collectAsStateWithLifecycle()
 
     Box(Modifier.fillMaxSize().background(Colores.Fondo)) {
@@ -85,13 +127,14 @@ fun PantallaPrincipal(usuario: UsuarioVista, contenedor: Contenedor, alSalir: ()
                     enGanancias -> PantallaGanancias(gananciasVm, alVolver = { enGanancias = false })
                     enTienda -> PantallaTienda(tiendaVm, usuario, alVolver = { enTienda = false })
                     enInventario -> PantallaInventario(inventarioVm, usuario.primerNombre, alVolver = { enInventario = false })
-                    else -> PantallaMas(usuario, alSalir, alAbrirMerma = { enMerma = true }, alAbrirGanancias = { enGanancias = true }, alAbrirTienda = { enTienda = true }, alAbrirInventario = { enInventario = true })
+                    enAvisos -> PantallaAvisos(avisosVm, alVolver = { enAvisos = false }, alAbrirEnlace = { irA(it) })
+                    else -> PantallaMas(usuario, alSalir, alAbrirMerma = { enMerma = true }, alAbrirGanancias = { enGanancias = true }, alAbrirTienda = { enTienda = true }, alAbrirInventario = { enInventario = true }, alAbrirAvisos = { enAvisos = true })
                 }
             }
         }
         // 2. Menú de abajo, encima del contenido
         // El menú se esconde en el detalle de un pedido (ahí van los botones de aceptar y rechazar)
-        val tapado = (seccion == Seccion.Pedidos && pedidos.abierto != null) || (seccion == Seccion.Mas && (enMerma || enGanancias || enTienda || enInventario)) ||
+        val tapado = (seccion == Seccion.Pedidos && pedidos.abierto != null) || (seccion == Seccion.Mas && (enMerma || enGanancias || enTienda || enInventario || enAvisos)) ||
             (seccion == Seccion.Productos && productos.editor != null)
         if (!tapado) MenuInferior(
             actual = seccion,
