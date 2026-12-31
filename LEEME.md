@@ -96,6 +96,11 @@ gradlew recordRoborazziDebug     guarda una captura de cada pantalla en app/buil
 - Al tocar un aviso se abre el pedido, el inventario o la producción del día. Solo se aceptan enlaces con forma conocida (`pedido:ED-20512`, `inventario`, `produccion`).
 - Para que lleguen de verdad, el servidor necesita la llave de la cuenta de servicio (ver `infraestructura/claves/firebase/LEEME.md` en el repo Emprendulce). Sin ella, los avisos igual quedan en Más > Notificaciones.
 
+## Miga y Mi carta
+
+- **Chat con Miga** (Más): la misma asistente de la web, por `/api/miga/...`. Muestra los productos que encuentra, la receta en un papelito y de dónde sacó la información. Respeta el cupo diario de mensajes y "Nueva" empieza una conversación de cero.
+- **Mi carta** (Más): la tienda tal como la ve la clienta (perfil público `/api/pastelerias/{slug}`), por categoría, con el detalle de cada producto: tamaños y precios, alérgenos y anticipación. Avisa si un producto no tiene descripción o si la tienda está pausada.
+
 ## Avance
 
 | Parte | Estado |
@@ -106,3 +111,4 @@ gradlew recordRoborazziDebug     guarda una captura de cada pantalla en app/buil
 | 4. Ganancias (por mes, por semana, producto más rentable y Merma Cero) | Listo |
 | 5. Productos (crear, editar, pausar y borrar), Mi tienda (pausa, tema, horarios y días cerrados) e Inventario (aviso de lo que se acaba y pedido al proveedor) | Listo |
 | 6. Avisos al celular (pedido nuevo, por vencer y vencido, insumo por acabarse, resumen de las 8:00) y Más > Notificaciones | Listo |
+| 7. Chat con Miga y Mi carta | Listo |

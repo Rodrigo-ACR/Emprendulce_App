@@ -49,6 +49,17 @@ class RepositorioCatalogo(private val api: ApiCatalogo) {
     /** Mi tienda. */
     suspend fun tienda(): Tienda = llamar { api.tienda() }
 
+    /** Mi carta: busca la dirección corta de la tienda y trae su perfil público (lo que ve la clienta). */
+    suspend fun carta(): cl.emprendulce.app.datos.modelos.PerfilPublico {
+        val slug = tienda().slug
+        // La dirección corta solo tiene minúsculas, números y guiones (igual que revisa el servidor)
+        if (!Regex("^[a-z0-9-]{1,90}$").matches(slug)) throw cl.emprendulce.app.datos.red.ErrorApi("Tu tienda todavía no tiene dirección pública.")
+        return llamar { api.perfilPublico(slug) }
+    }
+
+    /** Detalle público de un producto de la carta. */
+    suspend fun detallePublico(id: String): cl.emprendulce.app.datos.modelos.DetallePublico = llamar { api.detallePublico(id) }
+
     /** Guarda Mi tienda. */
     suspend fun guardarTienda(f: FormTienda): Tienda = llamar { api.guardarTienda(f) }
 

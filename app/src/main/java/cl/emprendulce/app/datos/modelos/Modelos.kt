@@ -478,3 +478,108 @@ data class HistorialAvisos(val avisos: List<Aviso> = emptyList(), val sinLeer: I
 /** El token de este celular para recibir avisos. */
 @Serializable
 data class DispositivoPush(val token: String, val modelo: String? = null)
+
+// ---------- Miga, la asistente (microservicio Miga) ----------
+
+/** Lo que muestra el chat al abrir: saludo, preguntas sugeridas y mensajes que quedan hoy. */
+@Serializable
+data class InicioMiga(val saludo: String = "", val sugerencias: List<String> = emptyList(), val modo: String = "prueba", val restantes: Int = 0)
+
+/** La pastelería de una tarjeta de producto (lo público). */
+@Serializable
+data class PasteleriaResumen(val nombre: String = "", val slug: String = "", val verificada: Boolean = false, val promedio: Double = 0.0, val totalResenas: Int = 0)
+
+/** Un producto como lo ve la clienta (tarjetas de Miga y de la carta). */
+@Serializable
+data class TarjetaProducto(
+    val id: String,
+    val nombre: String,
+    val slug: String = "",
+    val foto: String? = null,
+    val categoria: String? = null,
+    val icono: String? = null,
+    val vegano: Boolean = false,
+    val sinGluten: Boolean = false,
+    val precioDesde: Int = 0,
+    val pasteleria: PasteleriaResumen? = null,
+)
+
+/** De dónde sacó Miga lo que dice (preguntas, políticas, datos de la pastelería o el recetario). */
+@Serializable
+data class FuenteMiga(val titulo: String, val fuente: String = "", val slug: String? = null)
+
+/** Una receta del recetario de Miga (va en el "papelito"). */
+@Serializable
+data class RecetaMiga(
+    val titulo: String,
+    val porciones: String = "",
+    val tiempo: String = "",
+    val dificultad: String = "",
+    val ingredientes: List<String> = emptyList(),
+    val pasos: List<String> = emptyList(),
+    val alergenos: String = "",
+)
+
+/** La respuesta de Miga. bloqueado: el mensaje se rechazó por seguridad. */
+@Serializable
+data class RespuestaMiga(
+    val texto: String = "",
+    val tarjetas: List<TarjetaProducto> = emptyList(),
+    val fuentes: List<FuenteMiga> = emptyList(),
+    val receta: RecetaMiga? = null,
+    val bloqueado: Boolean = false,
+    val restantes: Int? = null,
+)
+
+/** Lo que se le escribe a Miga. */
+@Serializable
+data class MensajeMiga(val texto: String)
+
+// ---------- Mi carta (perfil público de la pastelería) ----------
+
+/** Si la pastelería recibe pedidos (pausa y próximos días cerrados). */
+@Serializable
+data class Disponibilidad(val pausada: Boolean = false, val mensajePausa: String? = null, val cerrados: List<NuevoCerrado> = emptyList())
+
+/** El perfil público: lo mismo que ve la clienta en emprendulce.cl/p/slug. */
+@Serializable
+data class PerfilPublico(
+    val nombre: String,
+    val slug: String = "",
+    val historia: String? = null,
+    val direccion: String? = null,
+    val comuna: String? = null,
+    val verificada: Boolean = false,
+    val promedio: Double = 0.0,
+    val totalResenas: Int = 0,
+    val costoDespacho: Int = 0,
+    val horarios: List<Horario> = emptyList(),
+    val productos: List<TarjetaProducto> = emptyList(),
+    val disponibilidad: Disponibilidad? = null,
+)
+
+/** Un tamaño con su precio, como lo ve la clienta. */
+@Serializable
+data class TamanoPublico(val id: String = "", val nombre: String, val porciones: Int? = null, val precio: Int)
+
+/** Promedio y cantidad de reseñas de un producto. */
+@Serializable
+data class ResenasResumen(val promedio: Double = 0.0, val total: Int = 0)
+
+/** El detalle público de un producto (GET /catalogo/productos/{id}). */
+@Serializable
+data class DetallePublico(
+    val id: String,
+    val nombre: String,
+    val descripcion: String? = null,
+    val foto: String? = null,
+    val categoria: Categoria? = null,
+    val vegano: Boolean = false,
+    val sinGluten: Boolean = false,
+    val personalizable: Boolean = false,
+    val diasAnticipo: Int = 0,
+    val tamanos: List<TamanoPublico> = emptyList(),
+    val alergenos: List<Alergeno> = emptyList(),
+    val resenas: ResenasResumen? = null,
+    val fotos: List<String> = emptyList(),
+)

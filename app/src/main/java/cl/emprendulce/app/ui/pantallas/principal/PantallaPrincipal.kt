@@ -12,6 +12,10 @@ import cl.emprendulce.app.avisos.Enlaces
 import cl.emprendulce.app.ui.pantallas.avisos.AvisosViewModel
 import cl.emprendulce.app.ui.pantallas.avisos.PantallaAvisos
 import cl.emprendulce.app.ui.pantallas.avisos.permitidos
+import cl.emprendulce.app.ui.pantallas.carta.CartaViewModel
+import cl.emprendulce.app.ui.pantallas.carta.PantallaCarta
+import cl.emprendulce.app.ui.pantallas.miga.MigaViewModel
+import cl.emprendulce.app.ui.pantallas.miga.PantallaMiga
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -75,10 +79,14 @@ fun PantallaPrincipal(usuario: UsuarioVista, contenedor: Contenedor, alSalir: ()
     val productos by productosVm.estado.collectAsStateWithLifecycle()
     val avisosVm: AvisosViewModel = viewModel { AvisosViewModel(contenedor.avisos) }
     var enAvisos by rememberSaveable { mutableStateOf(false) }
+    val migaVm: MigaViewModel = viewModel { MigaViewModel(contenedor.miga) }
+    var enMiga by rememberSaveable { mutableStateOf(false) }
+    val cartaVm: CartaViewModel = viewModel { CartaViewModel(contenedor.catalogo) }
+    var enCarta by rememberSaveable { mutableStateOf(false) }
     val contexto = LocalContext.current
 
     /** Cierra lo que esté abierto encima de Más (Merma, Ganancias, Mi tienda, Inventario, Avisos). */
-    fun cerrarEncima() { enMerma = false; enGanancias = false; enTienda = false; enInventario = false; enAvisos = false }
+    fun cerrarEncima() { enMerma = false; enGanancias = false; enTienda = false; enInventario = false; enAvisos = false; enMiga = false; enCarta = false }
 
     /** Lleva a donde apunta un aviso: el pedido, el inventario o la producción del día. */
     fun irA(enlace: String) {
@@ -106,7 +114,7 @@ fun PantallaPrincipal(usuario: UsuarioVista, contenedor: Contenedor, alSalir: ()
     }
 
     // Esta parte hace que "atrás" vuelva a Inicio desde cualquier otra sección
-    BackHandler(enabled = seccion != Seccion.Inicio && !enMerma && !enGanancias && !enTienda && !enInventario && !enAvisos && productos.editor == null) { seccion = Seccion.Inicio }
+    BackHandler(enabled = seccion != Seccion.Inicio && !enMerma && !enGanancias && !enTienda && !enInventario && !enAvisos && !enMiga && !enCarta && productos.editor == null) { seccion = Seccion.Inicio }
     val pedidos by pedidosVm.estado.collectAsStateWithLifecycle()
 
     Box(Modifier.fillMaxSize().background(Colores.Fondo)) {
@@ -128,13 +136,15 @@ fun PantallaPrincipal(usuario: UsuarioVista, contenedor: Contenedor, alSalir: ()
                     enTienda -> PantallaTienda(tiendaVm, usuario, alVolver = { enTienda = false })
                     enInventario -> PantallaInventario(inventarioVm, usuario.primerNombre, alVolver = { enInventario = false })
                     enAvisos -> PantallaAvisos(avisosVm, alVolver = { enAvisos = false }, alAbrirEnlace = { irA(it) })
-                    else -> PantallaMas(usuario, alSalir, alAbrirMerma = { enMerma = true }, alAbrirGanancias = { enGanancias = true }, alAbrirTienda = { enTienda = true }, alAbrirInventario = { enInventario = true }, alAbrirAvisos = { enAvisos = true })
+                    enMiga -> PantallaMiga(migaVm, alVolver = { enMiga = false })
+                    enCarta -> PantallaCarta(cartaVm, alVolver = { enCarta = false })
+                    else -> PantallaMas(usuario, alSalir, alAbrirMerma = { enMerma = true }, alAbrirGanancias = { enGanancias = true }, alAbrirTienda = { enTienda = true }, alAbrirInventario = { enInventario = true }, alAbrirAvisos = { enAvisos = true }, alAbrirMiga = { enMiga = true }, alAbrirCarta = { enCarta = true })
                 }
             }
         }
         // 2. Menú de abajo, encima del contenido
         // El menú se esconde en el detalle de un pedido (ahí van los botones de aceptar y rechazar)
-        val tapado = (seccion == Seccion.Pedidos && pedidos.abierto != null) || (seccion == Seccion.Mas && (enMerma || enGanancias || enTienda || enInventario || enAvisos)) ||
+        val tapado = (seccion == Seccion.Pedidos && pedidos.abierto != null) || (seccion == Seccion.Mas && (enMerma || enGanancias || enTienda || enInventario || enAvisos || enMiga || enCarta)) ||
             (seccion == Seccion.Productos && productos.editor != null)
         if (!tapado) MenuInferior(
             actual = seccion,

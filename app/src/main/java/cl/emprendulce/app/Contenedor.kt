@@ -50,6 +50,7 @@ class Contenedor(contexto: Context) {
     val pedidos = RepositorioPedidos(api.pedidos)
     val produccion = RepositorioProduccion(api.produccion)
     val catalogo = RepositorioCatalogo(api.catalogo)
+    val miga = cl.emprendulce.app.datos.miga.RepositorioMiga(api.miga)
 
     /** A dónde ir cuando se toca un aviso ("pedido:ED-20512"). La pantalla principal lo usa y lo borra. */
     val enlacePendiente = MutableStateFlow<String?>(null)

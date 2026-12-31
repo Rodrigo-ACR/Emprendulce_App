@@ -376,4 +376,81 @@ class PantallasTest {
             alVolver = {}, alRecargar = {}, alAbrirEnlace = {}, alActivar = {},
         )
     }
+
+    // ---------- Parte 7: Miga en el celular y Mi carta ----------
+
+    /** Chat con Miga: pregunta, respuesta con receta en papelito y productos. */
+    @Test
+    fun miga() = capturar("18_miga") {
+        cl.emprendulce.app.ui.pantallas.miga.MigaSinEstado(
+            cl.emprendulce.app.ui.pantallas.miga.EstadoMiga(
+                saludo = "Hola, Rosa. Soy Miga, pero me puedes decir Migita.",
+                mensajes = listOf(
+                    cl.emprendulce.app.ui.pantallas.miga.MensajeChat(1, false, "¿Qué productos no tienen foto?"),
+                    cl.emprendulce.app.ui.pantallas.miga.MensajeChat(2, true, "Tienes 2 productos sin foto: Pie de limón y Galletas de avena. Con foto se venden más.",
+                        tarjetas = listOf(
+                            cl.emprendulce.app.datos.modelos.TarjetaProducto("c2", "Pie de limón", icono = "pastel", precioDesde = 12990, pasteleria = cl.emprendulce.app.datos.modelos.PasteleriaResumen("Pastelería Doña Rosa")),
+                            cl.emprendulce.app.datos.modelos.TarjetaProducto("c3", "Galletas de avena", icono = "galletas", precioDesde = 2900, pasteleria = cl.emprendulce.app.datos.modelos.PasteleriaResumen("Pastelería Doña Rosa")),
+                        )),
+                    cl.emprendulce.app.ui.pantallas.miga.MensajeChat(3, false, "Dame la receta del pie de limón"),
+                    cl.emprendulce.app.ui.pantallas.miga.MensajeChat(4, true, "Aquí tienes la receta del recetario de Miga.",
+                        receta = cl.emprendulce.app.datos.modelos.RecetaMiga("Pie de limón", "8 porciones", "1 hora", "Media",
+                            listOf("200 g de galletas", "1 tarro de leche condensada", "4 limones"), listOf("Molar las galletas con mantequilla.", "Mezclar la leche con el jugo.", "Hornear 15 minutos."), "gluten, lactosa"),
+                        fuentes = listOf(cl.emprendulce.app.datos.modelos.FuenteMiga("Pie de limón", "receta"))),
+                ),
+                restantes = 17, cargando = false, escribiendo = true,
+            ),
+            alVolver = {}, alRecargar = {}, alEnviar = {}, alNueva = {},
+        )
+    }
+
+    /** Miga recién abierta: saludo y sugerencias. */
+    @Test
+    fun migaInicio() = capturar("19_miga_inicio") {
+        cl.emprendulce.app.ui.pantallas.miga.MigaSinEstado(
+            cl.emprendulce.app.ui.pantallas.miga.EstadoMiga(
+                saludo = "Hola, Rosa. Soy Miga, pero me puedes decir Migita. ¿En qué te ayudo?",
+                sugerencias = listOf("¿Cuántos pedidos tengo?", "¿Qué productos no tienen foto?", "Ayúdame con la descripción de una torta", "¿Cuánto cobra Emprendulce de comisión?"),
+                restantes = 20, cargando = false,
+            ),
+            alVolver = {}, alRecargar = {}, alEnviar = {}, alNueva = {},
+        )
+    }
+
+    /** Mi carta: la tienda como la ve la clienta, por categoría. */
+    @Test
+    fun carta() = capturar("20_mi_carta") {
+        val rosa = cl.emprendulce.app.datos.modelos.PasteleriaResumen("Pastelería Doña Rosa", "dona-rosa", true)
+        cl.emprendulce.app.ui.pantallas.carta.CartaSinEstado(
+            cl.emprendulce.app.ui.pantallas.carta.EstadoCarta(
+                perfil = cl.emprendulce.app.datos.modelos.PerfilPublico(
+                    "Pastelería Doña Rosa", "dona-rosa", comuna = "Puente Alto", verificada = true, promedio = 4.9, totalResenas = 23, costoDespacho = 2990,
+                    productos = listOf(
+                        cl.emprendulce.app.datos.modelos.TarjetaProducto("c1", "Torta tres leches", categoria = "Tortas", icono = "torta", precioDesde = 19990, pasteleria = rosa),
+                        cl.emprendulce.app.datos.modelos.TarjetaProducto("c4", "Selva negra", categoria = "Tortas", icono = "torta", precioDesde = 22990, pasteleria = rosa),
+                        cl.emprendulce.app.datos.modelos.TarjetaProducto("c2", "Pie de limón", categoria = "Pasteles", icono = "pastel", precioDesde = 12990, pasteleria = rosa),
+                        cl.emprendulce.app.datos.modelos.TarjetaProducto("c5", "Cupcakes veganos", categoria = "Pasteles", icono = "cupcake", vegano = true, precioDesde = 6990, pasteleria = rosa),
+                    ),
+                ),
+                cargando = false,
+            ),
+            alVolver = {}, alRecargar = {}, alAbrir = {}, alCerrar = {},
+        )
+    }
+
+    /** Detalle de un producto de la carta. */
+    @Test
+    fun detalleCarta() = capturar("21_detalle_carta") {
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(cl.emprendulce.app.ui.tema.Colores.Fondo)) {
+            cl.emprendulce.app.ui.pantallas.carta.DetalleCarta(
+                cl.emprendulce.app.datos.modelos.DetallePublico(
+                    "c1", "Torta tres leches", "Bizcocho húmedo bañado en tres leches, con merengue italiano.",
+                    categoria = cl.emprendulce.app.datos.modelos.Categoria(1, "Tortas", icono = "torta"), personalizable = true, diasAnticipo = 1,
+                    tamanos = listOf(cl.emprendulce.app.datos.modelos.TamanoPublico("t1", "15 personas", 15, 19990), cl.emprendulce.app.datos.modelos.TamanoPublico("t2", "25 personas", 25, 29990)),
+                    alergenos = listOf(cl.emprendulce.app.datos.modelos.Alergeno(1, "Gluten"), cl.emprendulce.app.datos.modelos.Alergeno(2, "Lactosa"), cl.emprendulce.app.datos.modelos.Alergeno(3, "Huevo")),
+                    resenas = cl.emprendulce.app.datos.modelos.ResenasResumen(4.8, 12),
+                ),
+            )
+        }
+    }
 }

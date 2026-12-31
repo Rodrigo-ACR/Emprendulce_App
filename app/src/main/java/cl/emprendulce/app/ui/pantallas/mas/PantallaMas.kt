@@ -43,7 +43,7 @@ import cl.emprendulce.app.ui.tema.Colores
  * Las que dicen "Pronto" se agregan en las próximas partes.
  */
 @Composable
-fun PantallaMas(usuario: UsuarioVista, alSalir: () -> Unit, alAbrirMerma: () -> Unit = {}, alAbrirGanancias: () -> Unit = {}, alAbrirTienda: () -> Unit = {}, alAbrirInventario: () -> Unit = {}, alAbrirAvisos: () -> Unit = {}) {
+fun PantallaMas(usuario: UsuarioVista, alSalir: () -> Unit, alAbrirMerma: () -> Unit = {}, alAbrirGanancias: () -> Unit = {}, alAbrirTienda: () -> Unit = {}, alAbrirInventario: () -> Unit = {}, alAbrirAvisos: () -> Unit = {}, alAbrirMiga: () -> Unit = {}, alAbrirCarta: () -> Unit = {}) {
     var confirmarSalida by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -68,7 +68,7 @@ fun PantallaMas(usuario: UsuarioVista, alSalir: () -> Unit, alAbrirMerma: () -> 
         // 2. Secciones
         Tarjeta(Modifier.fillMaxWidth()) {
             // Las que ya están listas abren su pantalla; las demás dicen "Pronto"
-            listOf("Ganancias" to alAbrirGanancias, "Merma Cero" to alAbrirMerma, "Mi tienda" to alAbrirTienda, "Inventario" to alAbrirInventario, "Chat con Miga" to null, "Notificaciones" to alAbrirAvisos)
+            listOf("Ganancias" to alAbrirGanancias, "Merma Cero" to alAbrirMerma, "Mi tienda" to alAbrirTienda, "Mi carta" to alAbrirCarta, "Inventario" to alAbrirInventario, "Chat con Miga" to alAbrirMiga, "Notificaciones" to alAbrirAvisos)
                 .forEachIndexed { i, (nombre, accion) ->
                     if (i > 0) HorizontalDivider(color = Colores.Borde)
                     FilaMenu(nombre, pronto = accion == null, alApretar = { accion?.invoke() })

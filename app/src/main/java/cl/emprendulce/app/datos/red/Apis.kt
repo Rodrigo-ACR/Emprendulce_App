@@ -141,6 +141,14 @@ interface ApiProduccion {
 /** Microservicio de Catálogo (a través del BFF): productos y Mi tienda, las mismas rutas del panel web. */
 interface ApiCatalogo {
 
+    /** Perfil público de una pastelería (lo que ve la clienta). */
+    @GET("pastelerias/{slug}")
+    suspend fun perfilPublico(@Path("slug") slug: String): cl.emprendulce.app.datos.modelos.PerfilPublico
+
+    /** Detalle público de un producto, con tamaños y alérgenos. */
+    @GET("catalogo/productos/{id}")
+    suspend fun detallePublico(@Path("id") id: String): cl.emprendulce.app.datos.modelos.DetallePublico
+
     /** Categorías (Tortas, Kuchen...). Pública. */
     @GET("catalogo/categorias")
     suspend fun categorias(): List<Categoria>
@@ -208,4 +216,20 @@ interface ApiNotificaciones {
     /** Marca todos como leídos. */
     @POST("notificaciones/avisos/leidas")
     suspend fun marcarLeidas(): Response<Unit>
+}
+
+/** Miga, la asistente (microservicio Miga, por el BFF). Todo pide sesión. */
+interface ApiMiga {
+
+    /** Saludo, sugerencias y mensajes que quedan hoy. */
+    @GET("miga/inicio")
+    suspend fun inicio(): cl.emprendulce.app.datos.modelos.InicioMiga
+
+    /** Le escribe a Miga. */
+    @POST("miga/mensaje")
+    suspend fun mensaje(@Body m: cl.emprendulce.app.datos.modelos.MensajeMiga): cl.emprendulce.app.datos.modelos.RespuestaMiga
+
+    /** Empieza una conversación nueva (Miga olvida lo anterior). */
+    @DELETE("miga/contexto")
+    suspend fun nuevaConversacion(): Response<Unit>
 }
