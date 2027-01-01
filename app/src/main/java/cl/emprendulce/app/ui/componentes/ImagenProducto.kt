@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,8 +50,13 @@ fun ImagenProducto(foto: String?, icono: String?, tam: Dp? = 56.dp, fondo: Color
 
     val tamano = if (tam != null) modifier.size(tam) else modifier
     Box(contentAlignment = Alignment.Center, modifier = tamano.clip(RoundedCornerShape(14.dp)).background(fondo)) {
-        if (modelo != null) {
-            AsyncImage(model = modelo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        // Si la foto no carga (sin internet, servidor caído), se muestra el dibujo de la categoría
+        var fallo by remember(modelo) { mutableStateOf(false) }
+        if (modelo != null && !fallo) {
+            AsyncImage(
+                model = modelo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
+                onError = { fallo = true },
+            )
         } else {
             AsyncImage(
                 model = ImageRequest.Builder(contexto).data("file:///android_asset/categorias/$nombreIcono.svg").decoderFactory(SvgDecoder.Factory()).build(),

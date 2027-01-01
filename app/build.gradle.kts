@@ -97,6 +97,7 @@ dependencies {
     // Imágenes y avatares SVG
     implementation(libs.coil.compose)
     implementation(libs.coil.svg)
+    implementation(libs.coil.red)    // Coil 3 necesita este módulo para bajar fotos por internet (sin él no carga ninguna)
 
     // Pruebas: unitarias y capturas de cada pantalla (Robolectric + Roborazzi, sin emulador)
     testImplementation(libs.junit)
