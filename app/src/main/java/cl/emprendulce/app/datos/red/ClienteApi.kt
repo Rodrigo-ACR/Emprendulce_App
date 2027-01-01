@@ -63,4 +63,8 @@ class ClienteApi(urlBase: String, private val auth: FirebaseAuth?, cookies: Cook
     // Las partes de la API que usa la app (cada una apunta a un microservicio a través del BFF)
     val usuarios: ApiUsuarios = retrofit.create(ApiUsuarios::class.java)
     val pedidos: ApiPedidos = retrofit.create(ApiPedidos::class.java)
+    val produccion: ApiProduccion = retrofit.create(ApiProduccion::class.java)
+    val catalogo: ApiCatalogo = retrofit.create(ApiCatalogo::class.java)
+    val notificaciones: ApiNotificaciones = retrofit.create(ApiNotificaciones::class.java)
+    val miga: ApiMiga = retrofit.create(ApiMiga::class.java)
 }

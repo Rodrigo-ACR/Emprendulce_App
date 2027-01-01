@@ -21,7 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.drop
 import androidx.compose.ui.Alignment
@@ -41,6 +46,7 @@ import cl.emprendulce.app.ui.componentes.BotonTexto
 import cl.emprendulce.app.ui.componentes.CampoClave
 import cl.emprendulce.app.ui.componentes.CampoTexto
 import cl.emprendulce.app.ui.componentes.MensajeError
+import cl.emprendulce.app.ui.componentes.Mono
 import cl.emprendulce.app.ui.navegacion.Formulario
 import cl.emprendulce.app.ui.tema.Colores
 import cl.emprendulce.app.ui.tema.Fuentes
@@ -61,6 +67,10 @@ fun PantallaIngresar(
     val clave = remember { TextFieldState() }
     val enlaces = LocalUriHandler.current
     val enviar = { alIngresar(correo.text.toString().trim(), clave.text.toString()) }
+    // El mono: se tapa los ojos si la contraseña se ve, y mira al formulario mientras se escribe
+    var mostrarClave by rememberSaveable { mutableStateOf(false) }
+    var correoEnfocado by remember { mutableStateOf(false) }
+    var claveEnfocada by remember { mutableStateOf(false) }
 
     // Esta parte borra el mensaje de error apenas la persona vuelve a escribir
     LaunchedEffect(correo, clave) {
@@ -89,7 +99,7 @@ fun PantallaIngresar(
                 .padding(horizontal = 12.dp, vertical = 4.dp),
         )
         Spacer(Modifier.height(24.dp))
-        Image(painterResource(R.drawable.ic_miga), contentDescription = "Miga, la asistente de Emprendulce", modifier = Modifier.size(120.dp))
+        Mono(tapado = mostrarClave, escribiendo = correoEnfocado || claveEnfocada, alTocar = { mostrarClave = !mostrarClave })
         Spacer(Modifier.height(20.dp))
         Text(
             "Hola de nuevo, chef",
@@ -113,11 +123,15 @@ fun PantallaIngresar(
             estado = correo,
             tipo = KeyboardType.Email,
             activo = !formulario.cargando,
+            modifier = Modifier.onFocusChanged { correoEnfocado = it.hasFocus },
         )
         Spacer(Modifier.height(16.dp))
         CampoClave(
             etiqueta = "Contraseña",
             estado = clave,
+            mostrar = mostrarClave,
+            alCambiarMostrar = { mostrarClave = it },
+            modifier = Modifier.onFocusChanged { claveEnfocada = it.hasFocus },
             alTerminar = enviar,
             activo = !formulario.cargando,
             error = formulario.error != null,
